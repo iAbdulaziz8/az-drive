@@ -1,11 +1,10 @@
-
 name: Build AZ Drive APK
 
 on:
   workflow_dispatch:
   push:
     paths:
-      - 'AZ_Drive_Project_v0.2.0.zip'
+      - 'az_drive_project(4).zip'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -37,12 +36,7 @@ jobs:
 
       - name: Extract project
         run: |
-          set +e
-          unzip -o AZ_Drive_Project_v0.2.0.zip
-          unzip_status=$?
-          if [ "$unzip_status" -gt 1 ]; then
-            exit "$unzip_status"
-          fi
+          unzip -o 'az_drive_project(4).zip'
           test -f az_drive/app/src/main/AndroidManifest.xml
           test -f az_drive/app/src/main/assets/index.html
 
@@ -53,5 +47,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AZ-Drive-APK
+          name: AZ-Drive-0.5.1-APK
           path: az_drive/app/build/outputs/apk/debug/app-debug.apk
