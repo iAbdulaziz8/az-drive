@@ -1,4 +1,5 @@
 name: Build AZ Drive APK
+# Re-run API validation after refreshing the repository secret
 
 on:
   workflow_dispatch:
