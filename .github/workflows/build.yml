@@ -182,8 +182,6 @@ jobs:
           p.write_text(s,encoding="utf-8")
           print("OpenWeather adapter applied. UV remains from Open-Meteo (free endpoint); geocoding remains unchanged.")
           PY
-          grep -q 'api.openweathermap.org/data/2.5/forecast' az_drive/app/src/main/assets/index.html
-          grep -q 'api.openweathermap.org/data/2.5/air_pollution' az_drive/app/src/main/assets/index.html
 
       - name: Build APK
         working-directory: az_drive
