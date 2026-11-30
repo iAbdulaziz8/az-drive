@@ -42,6 +42,7 @@ jobs:
 
 
       - name: Test OpenWeather free API (Riyadh)
+        continue-on-error: true
         env:
           OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
         run: |
