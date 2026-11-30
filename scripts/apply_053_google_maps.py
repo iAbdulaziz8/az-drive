@@ -48,8 +48,8 @@ once("window.azLoc=l=>{locNote(l);meT=l;",
      "window.azLoc=l=>{locNote(l);meT=l;gmSyncLocation(l);", "GPS sync")
 once("$('#mz1').onclick=()=>zoom(1);$('#mz0').onclick=()=>zoom(-1);",
      "$('#mz1').onclick=()=>{if((S.map||{}).view==='gmaps'&&GMap)GMap.setZoom(GMap.getZoom()+1);else zoom(1)};$('#mz0').onclick=()=>{if((S.map||{}).view==='gmaps'&&GMap)GMap.setZoom(GMap.getZoom()-1);else zoom(-1)};", "zoom controls")
-once("$('#mme').onclick=()=>{if(!meT)return;MV.lat=meT.lat;MV.lng=meT.lng;MV.z=16;NAV.follow=true;mdraw()};",
-     "$('#mme').onclick=()=>{if(!meT)return;if((S.map||{}).view==='gmaps'&&GMap){GMap.panTo({lat:meT.lat,lng:meT.lng});GMap.setZoom(16);NAV.follow=true;return}MV.lat=meT.lat;MV.lng=meT.lng;MV.z=16;NAV.follow=true;mdraw()};", "recenter")
+once("$('#mme').onclick=()=>{if(me){MV.lat=me.lat;MV.lng=me.lng;MV.z=Math.max(MV.z,15);mdraw();return}",
+     "$('#mme').onclick=()=>{if(me){if((S.map||{}).view==='gmaps'&&GMap){GMap.panTo({lat:me.lat,lng:me.lng});GMap.setZoom(Math.max(GMap.getZoom(),15));NAV.follow=true;return}MV.lat=me.lat;MV.lng=me.lng;MV.z=Math.max(MV.z,15);mdraw();return}", "recenter")
 once("async function setDest(la,lo,name){const my=++rtk;dest={lat:la,lng:lo,name};NAV.dest=dest;RTS=[];",
      "async function setDest(la,lo,name){const my=++rtk;dest={lat:la,lng:lo,name};NAV.dest=dest;if(GMap&&GDest){GDest.setMap(GMap);GDest.setPosition({lat:la,lng:lo});GMap.panTo({lat:la,lng:lo})}RTS=[];", "destination marker")
 once("RTS=R;selR=0;routeBar();fit(R[0].geometry.coordinates)",
