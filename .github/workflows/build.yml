@@ -46,7 +46,16 @@ jobs:
       - name: Apply AZ Drive 0.5.3 Google Maps card integration
         run: |
           python3 scripts/apply_053_google_maps.py
-          node --check <(sed -n '/<script>/,/<\\/script>/p' az_drive/app/src/main/assets/index.html | sed '1d;$d')
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          source = Path("az_drive/app/src/main/assets/index.html").read_text(encoding="utf-8")
+          match = re.search(r"<script>(.*?)</script>", source, re.S)
+          if not match:
+              raise SystemExit("Dashboard script block missing")
+          Path("/tmp/az-drive-check.js").write_text(match.group(1), encoding="utf-8")
+          PY
+          node --check /tmp/az-drive-check.js
           grep -q 'WebViewAssetLoader' az_drive/app/src/main/java/com/azdrive/launcher/MainActivity.java
           grep -q 'Google Maps داخل البطاقة' az_drive/app/src/main/assets/index.html
           sed -i "s/versionCode 8/versionCode 9/; s/versionName '0.5.1'/versionName '0.5.3'/" az_drive/app/build.gradle
