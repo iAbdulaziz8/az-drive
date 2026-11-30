@@ -42,11 +42,14 @@ jobs:
 
 
       - name: Test OpenWeather free API (Riyadh)
-        if: ${{ secrets.OPENWEATHER_API_KEY != '' }}
         env:
           OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
         run: |
           set -euo pipefail
+          if [ -z "${OPENWEATHER_API_KEY:-}" ]; then
+            echo "OPENWEATHER_API_KEY is not configured; skipping API test."
+            exit 0
+          fi
           BASE="https://api.openweathermap.org/data/2.5"
           curl --fail --silent --show-error --get "$BASE/weather" \
             --data-urlencode "lat=24.7136" \
