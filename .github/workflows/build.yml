@@ -40,6 +40,51 @@ jobs:
           test -f az_drive/app/src/main/AndroidManifest.xml
           test -f az_drive/app/src/main/assets/index.html
 
+
+      - name: Test OpenWeather free API (Riyadh)
+        if: ${{ secrets.OPENWEATHER_API_KEY != '' }}
+        env:
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+        run: |
+          set -euo pipefail
+          BASE="https://api.openweathermap.org/data/2.5"
+          curl --fail --silent --show-error --get "$BASE/weather" \
+            --data-urlencode "lat=24.7136" \
+            --data-urlencode "lon=46.6753" \
+            --data-urlencode "appid=$OPENWEATHER_API_KEY" \
+            --data-urlencode "units=metric" > /tmp/openweather-current.json
+          curl --fail --silent --show-error --get "$BASE/air_pollution" \
+            --data-urlencode "lat=24.7136" \
+            --data-urlencode "lon=46.6753" \
+            --data-urlencode "appid=$OPENWEATHER_API_KEY" > /tmp/openweather-air.json
+          python3 - <<'PY'
+          import json
+          with open("/tmp/openweather-current.json") as f:
+              weather = json.load(f)
+          with open("/tmp/openweather-air.json") as f:
+              air = json.load(f)
+          assert weather.get("cod") == 200, "Current weather response was not successful"
+          assert isinstance(weather.get("main", {}).get("temp"), (int, float)), "Temperature missing"
+          assert weather.get("weather"), "Weather condition missing"
+          assert isinstance(air.get("list"), list) and air["list"], "Air quality data missing"
+          item = air["list"][0]
+          assert isinstance(item.get("main", {}).get("aqi"), (int, float)), "AQI missing"
+          components = item.get("components", {})
+          print("OpenWeather API test passed for Riyadh.")
+          print(f"Temperature: {weather['main']['temp']} C")
+          print(f"Condition: {weather['weather'][0].get('description', 'n/a')}")
+          print(f"OpenWeather AQI: {item['main']['aqi']} / 5")
+          print(f"PM2.5: {components.get('pm2_5', 'n/a')} ug/m3")
+          print(f"PM10: {components.get('pm10', 'n/a')} ug/m3")
+          with open(__import__("os").environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write("### OpenWeather test — Riyadh\\n")
+              out.write(f"- Temperature: {weather['main']['temp']} °C\\n")
+              out.write(f"- Condition: {weather['weather'][0].get('description', 'n/a')}\\n")
+              out.write(f"- OpenWeather AQI: {item['main']['aqi']} / 5\\n")
+              out.write(f"- PM2.5: {components.get('pm2_5', 'n/a')} µg/m³\\n")
+              out.write(f"- PM10: {components.get('pm10', 'n/a')} µg/m³\\n")
+          PY
+
       - name: Build APK
         working-directory: az_drive
         run: gradle assembleDebug
