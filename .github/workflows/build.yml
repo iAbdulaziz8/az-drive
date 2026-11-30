@@ -42,6 +42,15 @@ jobs:
           test -f az_drive/app/src/main/assets/index.html
 
 
+      - name: Inspect weather implementation before provider switch
+        run: |
+          echo "=== Java/Kotlin source files ==="
+          find az_drive/app/src/main -type f | sort
+          echo "=== Weather API references ==="
+          grep -RniE 'open-meteo|air-quality-api|weatherapi|openweathermap|api.openweathermap' az_drive/app/src/main || true
+          echo "=== Weather service declarations ==="
+          grep -RniE 'class .*Weather|object .*Weather|weatherData|uv_index|pm2_5|air_quality' az_drive/app/src/main --include='*.java' --include='*.kt' --include='*.html' | head -240 || true
+
       - name: Test OpenWeather free API (Riyadh)
         continue-on-error: true
         env:
