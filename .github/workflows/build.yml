@@ -101,6 +101,98 @@ jobs:
               out.write(f"- PM10: {components.get('pm10', 'n/a')} µg/m³\\n")
           PY
 
+      - name: Switch dashboard weather and air quality to OpenWeather
+        env:
+          OPENWEATHER_API_KEY: ${{ secrets.OPENWEATHER_API_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "${OPENWEATHER_API_KEY:-}" || { echo "Missing OPENWEATHER_API_KEY secret"; exit 1; }
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path("az_drive/app/src/main/assets/index.html")
+          s = p.read_text(encoding="utf-8")
+          s = s.replace("$('#uvi').textContent=Math.round(d.uv_index_max[0]);", "$('#uvi').textContent=d.uv_index_max[0]==null?'--':Math.round(d.uv_index_max[0]);")
+          weather = r"""const OW_KEY='__OW_KEY__';
+          function owCode(id){
+            if(id>=200&&id<300)return 95;
+            if(id>=300&&id<400)return 51;
+            if(id>=500&&id<600)return id>=502?65:61;
+            if(id>=600&&id<700)return id>=615?73:71;
+            if([701,711,721,731,741,751,761,762,771,781].includes(id))return 45;
+            if(id===800)return 0;if(id===801)return 1;if(id===802)return 2;return 3;
+          }
+          function localStamp(epoch,offset){return new Date((epoch+offset)*1000).toISOString().slice(0,16)}
+          async function loadW(){
+            drawW(J('az.w',null));const L=WLOC();
+            try{
+              const base='https://api.openweathermap.org/data/2.5/';
+              const q='lat='+encodeURIComponent(L.lat)+'&lon='+encodeURIComponent(L.lng)+'&appid='+encodeURIComponent(OW_KEY);
+              const [cr,fr,uvr]=await Promise.all([
+                fetch(base+'weather?'+q+'&units=metric'),
+                fetch(base+'forecast?'+q+'&units=metric'),
+                fetch('https://api.open-meteo.com/v1/forecast?latitude='+L.lat.toFixed(3)+'&longitude='+L.lng.toFixed(3)+'&daily=uv_index_max&timezone=auto&forecast_days=1')
+              ]);
+              if(!cr.ok||!fr.ok)throw new Error('OpenWeather request failed');
+              const [c,f]=await Promise.all([cr.json(),fr.json()]);
+              if(!c.main||!c.weather||!c.weather.length||!Array.isArray(f.list))throw new Error('Invalid OpenWeather response');
+              let uv=null;try{const uj=await uvr.json();uv=uj.daily?.uv_index_max?.[0]??null}catch(e){}
+              const off=Number(c.timezone||0),day=new Date((c.dt+off)*1000).toISOString().slice(0,10);
+              const today=f.list.filter(x=>new Date((x.dt+off)*1000).toISOString().slice(0,10)===day);
+              const temps=today.flatMap(x=>[x.main?.temp_min,x.main?.temp_max]).filter(Number.isFinite);
+              const pop=today.map(x=>Number(x.pop||0)*100);
+              const sunrise=localStamp(c.sys.sunrise,off),sunset=localStamp(c.sys.sunset,off);
+              const id=Number(c.weather[0].id),wind=c.wind||{};
+              const w={at:Date.now(),utc_offset_seconds:off,
+                current:{temperature_2m:c.main.temp,apparent_temperature:c.main.feels_like,
+                  relative_humidity_2m:c.main.humidity,wind_speed_10m:wind.speed??0,
+                  wind_direction_10m:wind.deg??0,wind_gusts_10m:wind.gust??wind.speed??0,
+                  weather_code:owCode(id),is_day:(c.dt>=c.sys.sunrise&&c.dt<c.sys.sunset)?1:0},
+                daily:{temperature_2m_max:[temps.length?Math.max(...temps):c.main.temp],
+                  temperature_2m_min:[temps.length?Math.min(...temps):c.main.temp],
+                  precipitation_probability_max:[pop.length?Math.round(Math.max(...pop)) :0],
+                  uv_index_max:[uv],sunrise:[sunrise],sunset:[sunset]},
+                provider:'OpenWeather'};
+              w.at=Date.now();LS.setItem('az.w',JSON.stringify(w));
+              WLAST={lat:L.lat,lng:L.lng,t:Date.now()};LS.setItem('az.wl',JSON.stringify(WLAST));
+              LS.setItem('az.ss',JSON.stringify([sunrise,sunset]));drawW(w);theme();cityTxt();
+            }catch(e){if(!J('az.w',null))$('#up').textContent='الطقس غير متاح – تحقق من الاتصال';console.warn('OpenWeather:',e)}
+          }"""
+          weather = weather.replace("__OW_KEY__", __import__("os").environ["OPENWEATHER_API_KEY"])
+          s,n=re.subn(r"async function loadW\(\)\{.*?(?=\n\s*// ---------- editor)",weather,s,count=1,flags=re.S)
+          if n!=1: raise SystemExit("Could not safely replace loadW")
+          aq = r"""async function loadAQ(){
+            let o=J('az.aq',null);const L=WLOC();
+            try{
+              const u='https://api.openweathermap.org/data/2.5/air_pollution?lat='+L.lat.toFixed(3)+'&lon='+L.lng.toFixed(3)+'&appid='+encodeURIComponent(OW_KEY);
+              const r=await fetch(u);if(!r.ok)throw new Error('OpenWeather air pollution request failed');
+              const j=await r.json(),item=j.list&&j.list[0];if(!item||!item.main)throw new Error('Invalid air quality response');
+              const c=item.components||{};
+              o={a:Number(item.main.aqi),p25:c.pm2_5??null,p10:c.pm10??null,co:c.co??null,no2:c.no2??null,provider:'OpenWeather',at:Date.now()};
+              LS.setItem('az.aq',JSON.stringify(o));
+            }catch(e){console.warn('OpenWeather AQ:',e)}
+            const v=o&&o.a;DUST=null;
+            const labels={1:'جيدة',2:'مقبولة',3:'متوسطة',4:'سيئة',5:'سيئة جدًا'};
+            $('#aq').textContent=v==null?'--':(labels[v]||'غير متاحة');
+            $('#aq').title='OpenWeather AQI '+(v??'--')+'/5'+(o&&o.p25!=null?' · PM2.5 '+o.p25+' µg/m³':'')+(o&&o.p10!=null?' · PM10 '+o.p10+' µg/m³':'');
+            drawW(J('az.w',null));
+          }"""
+          s,n=re.subn(r"async function loadAQ\(\)\{.*?(?=\nlet APPS=)",aq,s,count=1,flags=re.S)
+          if n!=1: raise SystemExit("Could not safely replace loadAQ")
+          p.write_text(s,encoding="utf-8")
+          print("OpenWeather adapter applied. UV remains from Open-Meteo (free endpoint); geocoding remains unchanged.")
+          PY
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path("az_drive/app/src/main/assets/index.html").read_text(encoding="utf-8")
+          scripts=re.findall(r'<script[^>]*>(.*?)</script>',s,re.S|re.I)
+          Path("/tmp/azdrive-inline.js").write_text("\n".join(scripts),encoding="utf-8")
+          PY
+          node --check /tmp/azdrive-inline.js
+          grep -q 'api.openweathermap.org/data/2.5/forecast' az_drive/app/src/main/assets/index.html
+          grep -q 'api.openweathermap.org/data/2.5/air_pollution' az_drive/app/src/main/assets/index.html
+
       - name: Build APK
         working-directory: az_drive
         run: gradle assembleDebug
@@ -108,5 +200,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AZ-Drive-0.5.1-APK
+          name: AZ-Drive-0.5.2-OpenWeather-APK
           path: az_drive/app/build/outputs/apk/debug/app-debug.apk
