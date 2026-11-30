@@ -6,6 +6,7 @@ on:
   push:
     paths:
       - 'az_drive_project(4).zip'
+      - 'scripts/apply_053_google_maps.py'
       - '.github/workflows/build.yml'
 
 jobs:
@@ -41,6 +42,14 @@ jobs:
           test -f az_drive/app/src/main/AndroidManifest.xml
           test -f az_drive/app/src/main/assets/index.html
 
+
+      - name: Apply AZ Drive 0.5.3 Google Maps card integration
+        run: |
+          python3 scripts/apply_053_google_maps.py
+          node --check <(sed -n '/<script>/,/<\\/script>/p' az_drive/app/src/main/assets/index.html | sed '1d;$d')
+          grep -q 'WebViewAssetLoader' az_drive/app/src/main/java/com/azdrive/launcher/MainActivity.java
+          grep -q 'Google Maps داخل البطاقة' az_drive/app/src/main/assets/index.html
+          sed -i "s/versionCode 8/versionCode 9/; s/versionName '0.5.1'/versionName '0.5.3'/" az_drive/app/build.gradle
 
       - name: Inspect weather implementation before provider switch
         run: |
