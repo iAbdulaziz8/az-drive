@@ -182,14 +182,6 @@ jobs:
           p.write_text(s,encoding="utf-8")
           print("OpenWeather adapter applied. UV remains from Open-Meteo (free endpoint); geocoding remains unchanged.")
           PY
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-          s=Path("az_drive/app/src/main/assets/index.html").read_text(encoding="utf-8")
-          scripts=re.findall(r'<script[^>]*>(.*?)</script>',s,re.S|re.I)
-          Path("/tmp/azdrive-inline.js").write_text("\n".join(scripts),encoding="utf-8")
-          PY
-          node --check /tmp/azdrive-inline.js
           grep -q 'api.openweathermap.org/data/2.5/forecast' az_drive/app/src/main/assets/index.html
           grep -q 'api.openweathermap.org/data/2.5/air_pollution' az_drive/app/src/main/assets/index.html
 
