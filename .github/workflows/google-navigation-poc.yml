@@ -1,6 +1,11 @@
 name: AZ Drive - Google Navigation SDK POC
 
 on:
+  pull_request:
+    paths:
+      - 'az_drive_project(4).zip'
+      - 'scripts/apply_google_navigation_poc.py'
+      - '.github/workflows/google-navigation-poc.yml'
   push:
     paths:
       - 'az_drive_project(4).zip'
