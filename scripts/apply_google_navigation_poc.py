@@ -55,9 +55,9 @@ final class GoogleNavigationOverlay{
 (root/"app/src/main/java/com/azdrive/launcher/GoogleNavigationOverlay.java").write_text(java,encoding="utf-8")
 (root/"app/build.gradle").write_text("""plugins { id 'com.android.application' }
 def navApiKey=(project.findProperty('MAPS_NAVIGATION_API_KEY')?:'').toString()
-def escapedNavApiKey=navApiKey.replace('\\\\\\\\','\\\\\\\\\\\\\\\\').replace('"','\\\\\\"')
+escapedNavApiKey=navApiKey
 android { namespace 'com.azdrive.launcher'; compileSdk 36; buildFeatures { buildConfig true }
- defaultConfig { applicationId 'com.azdrive.launcher'; minSdk 26; targetSdk 36; versionCode 10; versionName '0.5.4-nav-poc'; buildConfigField 'String','MAPS_NAVIGATION_API_KEY', '\"' + escapedNavApiKey + '\"' }
+ defaultConfig { applicationId 'com.azdrive.launcher'; minSdk 26; targetSdk 36; versionCode 10; versionName '0.5.4-nav-poc'; buildConfigField 'String','MAPS_NAVIGATION_API_KEY', '"' + escapedNavApiKey + '"' }
  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17; coreLibraryDesugaringEnabled true }
 }
 dependencies { implementation 'androidx.fragment:fragment:1.8.6'; implementation 'com.google.android.libraries.navigation:navigation:7.9.1'; coreLibraryDesugaring 'com.android.tools:desugar_jdk_libs_nio:2.1.5' }
