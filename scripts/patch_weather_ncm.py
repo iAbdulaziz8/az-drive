@@ -13,14 +13,8 @@ s, n = re.subn(
 if n != 1:
     raise SystemExit("Could not safely locate wxSpec")
 
-# Remove unverified gust value from the compass description.
-s, ng = re.subn(
-    r"\+\(c\.wind_gusts_10m!=null\?\x60.*?هبّات.*?\x60:''\)",
-    "",
-    s, count=1, flags=re.S
-)
-# Older source variants may not have shown gusts; that is acceptable.
-s = s.replace("wind_direction_10m,wind_gusts_10m,weather_code", "wind_direction_10m,weather_code")
+# Preserve the measured wind-gust field and its existing compass display.
+# Open-Meteo exposes wind_gusts_10m separately from wind_speed_10m.
 
 # Identify the current model source and the app's fetch timestamp.
 s = s.replace(
@@ -30,8 +24,5 @@ s = s.replace(
 
 if "dust>=500" in s or "عاصفة ترابية" in s[s.find("function wxSpec"):s.find("function wxSvg")]:
     raise SystemExit("False dust-storm heuristic remains")
-if "هبّات " in s:
-    raise SystemExit("Unverified gust display remains")
-
 html.write_text(s, encoding="utf-8")
-print("Weather fix applied: WMO condition codes only; dust-storm inference and unverified gust display removed.")
+print("Weather fix applied: WMO condition codes only; measured wind speed and gusts preserved separately.")
