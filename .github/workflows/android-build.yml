@@ -52,6 +52,9 @@ jobs:
           test -f az_drive/settings.gradle
           test -f az_drive/app/build.gradle
 
+      - name: Apply NCM current-weather patch
+        run: python3 scripts/patch_weather_ncm.py
+
       - name: Build debug APK
         working-directory: az_drive
         run: gradle --no-daemon clean assembleDebug
