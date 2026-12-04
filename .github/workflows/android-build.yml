@@ -37,21 +37,27 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK Platform 35
+      # GitHub-hosted Ubuntu runners already provide Android command-line tools.
+      # Avoid setup-android's legacy "tools" package, which sdkmanager no longer serves.
+      - name: Accept Android SDK licenses and install platform
         run: |
+          yes | sdkmanager --licenses
           sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
+      - name: Extract uploaded project archive
+        run: |
+          unzip -q "az_drive_project(8).zip" -d .
+          test -f az_drive/settings.gradle
+          test -f az_drive/app/build.gradle
+
       - name: Build debug APK
-        working-directory: .
+        working-directory: az_drive
         run: gradle --no-daemon clean assembleDebug
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
           name: AZ-Drive-0.6.0-exp-debug
-          path: app/build/outputs/apk/debug/*.apk
+          path: az_drive/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
