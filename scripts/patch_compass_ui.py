@@ -41,7 +41,7 @@ function cmpDraw(){if($('#wcard').dataset.face!='cmp')return;const hd=HD,hasH=hd
  $('#gc').style.display=cmpOn('car')?'':'none';$('#cmpcarheading').style.opacity=cmpOn('car')?'1':'.45';}
 '''
 s=s[:start]+fn+s[end:]
-for x in ['wind_gusts_10m',"setInterval(()=>{if(!document.hidden)loadW()},12e4)",'function cmpRelative(a)',"rotate('+unw('gq',q-H)+'deg')","rotate('+unw('gw',from-H)+'deg')",'id="cmpwind"','id="cmpqibla"','id="gc"']:
+for x in ['wind_gusts_10m',"setInterval(()=>{if(!document.hidden)loadW()},12e4)",'function cmpRelative(a)',"$('#gq').style.transform","$('#gw').style.transform",'id="cmpwind"','id="cmpqibla"','id="gc"']:
  if x not in s: raise SystemExit('Validation failed: '+x)
 p.write_text(s,encoding='utf-8')
 print('Compass layout and live heading patch applied.')
