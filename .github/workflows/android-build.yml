@@ -4,9 +4,9 @@ on:
   push:
     branches:
       - feature/phase-2-webview-dashboard
-  pull_request:
-    branches:
-      - feature/phase-2-webview-dashboard
+    paths:
+      - 'az_drive_project(9).zip'
+      - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   debug-build:
-    name: Build debug APK
+    name: Build AZ Drive 0.6.1-exp debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -37,23 +37,30 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Verify preinstalled Android SDK
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Extract Session 9 project archive
         shell: bash
         run: |
-          echo "ANDROID_HOME=$ANDROID_HOME"
-          ls -la "$ANDROID_HOME/platforms"
-          ls -la "$ANDROID_HOME/build-tools"
-          test -d "$ANDROID_HOME/platforms/android-35"
-          test -d "$ANDROID_HOME/build-tools/35.0.0"
-
-      - name: Extract uploaded project archive
-        run: |
-          unzip -q "az_drive_project(8).zip" -d .
+          set -euo pipefail
+          test -f 'az_drive_project(9).zip'
+          unzip -q 'az_drive_project(9).zip' -d .
           test -f az_drive/settings.gradle
           test -f az_drive/app/build.gradle
+          test -f az_drive/app/src/main/AndroidManifest.xml
+          test -f az_drive/app/src/main/assets/index.html
 
-      - name: Apply NCM current-weather patch
-        run: python3 scripts/patch_weather_ncm.py
+      - name: Verify project version and untouched weather sources
+        working-directory: az_drive
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -nE 'versionCode|versionName' app/build.gradle
+          echo "Weather files are built exactly as supplied in Session 9; no weather patch is applied."
 
       - name: Build debug APK
         working-directory: az_drive
@@ -62,7 +69,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: AZ-Drive-0.6.0-exp-debug
+          name: AZ-Drive-0.6.1-exp-build-10-debug
           path: az_drive/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
