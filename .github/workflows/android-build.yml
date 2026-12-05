@@ -7,6 +7,7 @@ on:
     paths:
       - 'az_drive_project(9).zip'
       - 'scripts/patch_weather_ncm.py'
+      - 'scripts/patch_compass_ui.py'
       - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
@@ -19,7 +20,7 @@ concurrency:
 
 jobs:
   debug-build:
-    name: Build AZ Drive 0.6.3-exp debug APK
+    name: Build AZ Drive 0.6.4-exp debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -84,6 +85,27 @@ jobs:
           PY
           node --check /tmp/az-drive-weather-check.js
 
+      - name: Apply live vehicle, wind and Qibla compass dashboard
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/patch_compass_ui.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('az_drive/app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          m=re.search(r'<script>(.*?)</script>',s,re.S)
+          if not m: raise SystemExit('Dashboard script block missing after compass patch')
+          Path('/tmp/az-drive-compass-check.js').write_text(m.group(1),encoding='utf-8')
+          for token in ['id="cmpwind"','id="cmpqibla"','id="gc"','id="gq"','id="gw"','function cmpRelative(a)','wind_gusts_10m']:
+            if token not in s: raise SystemExit('Compass validation failed: '+token)
+          if "setInterval(()=>{if(!document.hidden)loadW()},12e4)" not in s: raise SystemExit('Automatic weather refresh was changed')
+          if "HD=HD==null?b:(((HD+.55*angn(b-HD))%360)+360)%360" not in s: raise SystemExit('Live vehicle heading update missing')
+          print('Compass checks passed: vehicle indicator, live GPS heading, independent wind/Qibla arrows, measured gusts and automatic weather refresh.')
+          PY
+          node --check /tmp/az-drive-compass-check.js
+
       - name: Set release version
         working-directory: az_drive
         shell: bash
@@ -99,7 +121,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: AZ-Drive-0.6.3-exp-build-11-debug
+          name: AZ-Drive-0.6.4-exp-build-13-debug
           path: az_drive/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
