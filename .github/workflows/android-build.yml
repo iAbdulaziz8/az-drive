@@ -6,6 +6,7 @@ on:
       - feature/phase-2-webview-dashboard
     paths:
       - 'az_drive_project(9).zip'
+      - 'scripts/patch_weather_ncm.py'
       - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
@@ -18,7 +19,7 @@ concurrency:
 
 jobs:
   debug-build:
-    name: Build AZ Drive 0.6.1-exp debug APK
+    name: Build AZ Drive 0.6.2-exp debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -60,13 +61,34 @@ jobs:
           test -f az_drive/app/src/main/AndroidManifest.xml
           test -f az_drive/app/src/main/assets/index.html
 
-      - name: Verify project version and untouched weather sources
+      - name: Apply verified Open-Meteo weather correction
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/patch_weather_ncm.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('az_drive/app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          m=re.search(r'<script>(.*?)</script>',s,re.S)
+          if not m: raise SystemExit('Dashboard script block missing')
+          Path('/tmp/az-drive-weather-check.js').write_text(m.group(1),encoding='utf-8')
+          wx=s[s.find('function wxSpec'):s.find('function wxSvg')]
+          if 'dust>=500' in wx or 'عاصفة ترابية' in wx: raise SystemExit('Dust heuristic remains in weather condition mapping')
+          if 'wind_gusts_10m' not in s: raise SystemExit('Measured wind gust field was removed')
+          if 'Open-Meteo · آخر تحديث' not in s: raise SystemExit('Open-Meteo source label missing')
+          print('Weather checks passed: WMO condition mapping, measured gusts retained, Open-Meteo label present.')
+          PY
+          node --check /tmp/az-drive-weather-check.js
+
+      - name: Set release version
         working-directory: az_drive
         shell: bash
         run: |
           set -euo pipefail
+          sed -i "s/versionCode 10/versionCode 11/; s/versionName '0.6.1-exp'/versionName '0.6.2-exp'/" app/build.gradle
           grep -nE 'versionCode|versionName' app/build.gradle
-          echo "Weather files are built exactly as supplied in Session 9; no weather patch is applied."
 
       - name: Build debug APK
         working-directory: az_drive
@@ -75,7 +97,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: AZ-Drive-0.6.1-exp-build-10-debug
+          name: AZ-Drive-0.6.2-exp-build-11-debug
           path: az_drive/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
