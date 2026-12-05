@@ -6,7 +6,7 @@ s = html.read_text(encoding="utf-8")
 
 # Preserve the verified weather correction: classify conditions by WMO code only.
 s, n = re.subn(
-    r"function wxSpec\\(k,dust,gust\\)\\{.*?return sp\\}",
+    r"function wxSpec\(k,dust,gust\)\{.*?return sp\}",
     "function wxSpec(k,dust,gust){return {...(WX[k]||{t:'حالة غير معروفة',c:'cloudG'})}}",
     s, count=1, flags=re.S
 )
@@ -25,7 +25,7 @@ s = s.replace("'Open-Meteo · آخر تحديث '+new Date(w.at).toLocaleTimeStr
 
 # Tap/click on the city name for an immediate refresh; keyboard activation too.
 anchor = "$('#wflip').onclick=()=>{const c=$('#wcard'),on=c.dataset.face!='cmp';"
-handler = "$('#wcity').title='اضغط لتحديث الطقس';$('#wcity').setAttribute('role','button');$('#wcity').setAttribute('tabindex','0');$('#wcity').onclick=()=>loadW();$('#wcity').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();loadW()}};\\n"
+handler = "$('#wcity').title='اضغط لتحديث الطقس';$('#wcity').setAttribute('role','button');$('#wcity').setAttribute('tabindex','0');$('#wcity').onclick=()=>loadW();$('#wcity').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();loadW()}};\n"
 if anchor not in s:
     raise SystemExit("Weather compass handler anchor not found")
 s = s.replace(anchor, handler + anchor, 1)
