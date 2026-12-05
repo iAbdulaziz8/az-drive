@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   debug-build:
-    name: Build AZ Drive 0.6.2-exp debug APK
+    name: Build AZ Drive 0.6.3-exp debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -77,8 +77,10 @@ jobs:
           wx=s[s.find('function wxSpec'):s.find('function wxSvg')]
           if 'dust>=500' in wx or 'عاصفة ترابية' in wx: raise SystemExit('Dust heuristic remains in weather condition mapping')
           if 'wind_gusts_10m' not in s: raise SystemExit('Measured wind gust field was removed')
-          if 'Open-Meteo · آخر تحديث' not in s: raise SystemExit('Open-Meteo source label missing')
-          print('Weather checks passed: WMO condition mapping, measured gusts retained, Open-Meteo label present.')
+          if 'Open-Meteo · آخر تحديث' in s: raise SystemExit('Provider label remains in weather UI')
+          if "$('#wcity').onclick=()=>loadW()" not in s: raise SystemExit('Manual city refresh handler missing')
+          if 'آخر تحديث ' not in s: raise SystemExit('Weather update timestamp missing')
+          print('Weather checks passed: WMO mapping, measured gusts, manual city refresh, automatic refresh, and clean timestamp.')
           PY
           node --check /tmp/az-drive-weather-check.js
 
@@ -87,7 +89,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sed -i "s/versionCode 10/versionCode 11/; s/versionName '0.6.1-exp'/versionName '0.6.2-exp'/" app/build.gradle
+          sed -i "s/versionCode 12/versionCode 12/; s/versionName '0.6.3-exp'/versionName '0.6.3-exp'/" app/build.gradle
           grep -nE 'versionCode|versionName' app/build.gradle
 
       - name: Build debug APK
@@ -97,7 +99,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: AZ-Drive-0.6.2-exp-build-11-debug
+          name: AZ-Drive-0.6.3-exp-build-11-debug
           path: az_drive/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
