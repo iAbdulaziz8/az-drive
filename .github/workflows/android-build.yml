@@ -1,4 +1,5 @@
 name: AZ Drive Android Build
+# Re-run after correcting the compass patch validation
 
 on:
   push:
