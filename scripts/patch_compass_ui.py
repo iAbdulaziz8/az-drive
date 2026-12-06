@@ -13,11 +13,10 @@ new=r'''<div id="wcmp">
 <div id="cmpqibla" class="cmp-panel"><b>القبلة</b><strong id="cmpqibladir">--°</strong><span id="cmpqiblaside">--</span></div>
 <div id="cmpfoot"><span><i class="wind-key"></i> سهم الرياح</span><span><i class="car-key"></i> اتجاه السيارة <b id="cmpcarheading">--</b></span><span><i class="qibla-key"></i> سهم القبلة</span></div>
 <div id="cmprelative"><span>الرياح بالنسبة للسيارة: <b id="cmpwindrel">--</b></span><span>القبلة بالنسبة للسيارة: <b id="cmpqiblarel">--</b></span></div>
-<button id="wflip" class="wfb cmp-back" aria-label="العودة إلى بطاقة الطقس"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button id="cmpback" class="wfb cmp-back" aria-label="العودة إلى بطاقة الطقس"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M15 4L7 12l8 8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>'''
 s=s[:a]+new+s[b:]
-s,n=re.subn(r'<button id="wflip" class="wfb" aria-label="بوصلة الاتجاهات">.*?</button>','',s,count=1,flags=re.S)
-if n!=1: raise SystemExit("Weather compass toggle not found")
+# Keep the weather-card compass toggle (wflip); it opens the compass face.
 old='#wcmp{position:absolute;inset:3rem .8rem .6rem;display:none;gap:.6rem;align-items:center;direction:rtl;z-index:3}.weather[data-face=cmp]>*:not(#wcmp):not(#wflip){visibility:hidden}.weather[data-face=cmp] #wcmp{display:flex}\n#cmt{flex:1;min-width:0;font-size:.82rem;line-height:1.35}#cmt div{display:flex;gap:.35rem;margin-bottom:.45rem}#cmt i{flex:none;width:.7rem;height:.7rem;border-radius:50%;margin-top:.3rem}#cmt small{display:block;color:var(--mu);font-size:.72rem}\n#cmd{flex:none;width:12.2rem;height:12.2rem}#dial,#gq,#gw{transition:transform .5s ease-out}'
 css='''#wcmp{position:absolute;inset:.45rem .6rem .5rem;display:none;grid-template-columns:minmax(0,1fr) minmax(0,1.18fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto;grid-template-areas:"head head head" "wind dial qibla" "foot foot foot" "relative relative relative";gap:.35rem;align-items:center;direction:ltr;z-index:3}.weather[data-face=cmp]>*:not(#wcmp){visibility:hidden}.weather[data-face=cmp] #wcmp{display:grid}
 #cmphead{grid-area:head;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.08rem;direction:rtl;padding:.05rem 2.8rem}#cmpcity{font-size:calc(1.15rem*var(--k,1));font-weight:800;color:var(--tx)}#cmpupdated{font-size:calc(.68rem*var(--k,1));color:var(--mu)}
@@ -41,7 +40,9 @@ function cmpDraw(){if($('#wcard').dataset.face!='cmp')return;const hd=HD,hasH=hd
  $('#gc').style.display=cmpOn('car')?'':'none';$('#cmpcarheading').style.opacity=cmpOn('car')?'1':'.45';}
 '''
 s=s[:start]+fn+s[end:]
-for x in ['wind_gusts_10m',"setInterval(()=>{if(!document.hidden)loadW()},12e4)",'function cmpRelative(a)',"$('#gq').style.transform","$('#gw').style.transform",'id="cmpwind"','id="cmpqibla"','id="gc"']:
+# The in-compass back button delegates to the original weather-card toggle.
+s=s.replace("$('#wflip').onclick=", "$('#cmpback').onclick=()=>$('#wflip').click();\n$('#wflip').onclick=", 1)
+for x in ['id="wflip"','id="cmpback"','wind_gusts_10m',"setInterval(()=>{if(!document.hidden)loadW()},12e4)",'function cmpRelative(a)',"$('#gq').style.transform","$('#gw').style.transform",'id="cmpwind"','id="cmpqibla"','id="gc"']:
  if x not in s: raise SystemExit('Validation failed: '+x)
 p.write_text(s,encoding='utf-8')
 print('Compass layout and live heading patch applied.')
