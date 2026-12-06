@@ -69,6 +69,31 @@ jobs:
           test -f az_drive/app/src/main/AndroidManifest.xml
           test -f az_drive/app/src/main/assets/index.html
 
+      - name: Diagnose native WebView navigation and touch handling
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          roots=[Path('az_drive/app/src/main/java'),Path('az_drive')]
+          files=[]
+          for root in roots:
+            if root.exists():
+              files.extend(root.rglob('*.java'))
+          for p in files:
+            s=p.read_text(encoding='utf-8',errors='replace')
+            if any(k in s for k in ['WebViewClient','shouldOverrideUrlLoading','setJavaScriptEnabled','addJavascriptInterface','onTouch']):
+              print('--- WEBVIEW SOURCE:',p,'---')
+              lines=s.splitlines()
+              hits=[i for i,x in enumerate(lines) if any(k in x for k in ['WebViewClient','shouldOverrideUrlLoading','setJavaScriptEnabled','addJavascriptInterface','onTouch','loadUrl'])]
+              shown=set()
+              for i in hits:
+                for n in range(max(0,i-3),min(len(lines),i+8)):
+                  if n not in shown:
+                    print(f'{n+1}: {lines[n]}')
+                    shown.add(n)
+          PY
+
       - name: Apply verified Open-Meteo weather correction
         shell: bash
         run: |
