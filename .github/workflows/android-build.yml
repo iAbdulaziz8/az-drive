@@ -1,5 +1,6 @@
 name: AZ Drive Android Build
 # Re-run after correcting the compass patch validation
+# Rebuild after correcting the weather-card compass button placement.
 
 on:
   push:
