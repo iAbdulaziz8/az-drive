@@ -171,7 +171,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sed -i "s/versionCode 12/versionCode 13/; s/versionName '0.6.3-exp'/versionName '0.6.4-exp'/" app/build.gradle
+          sed -i "s/versionCode 13/versionCode 14/; s/versionName '0.6.4-exp'/versionName '0.6.5-exp'/" app/build.gradle
           grep -nE 'versionCode|versionName' app/build.gradle
           grep -q 'id="openSettings"' app/src/main/assets/experimental/index.html
           grep -q 'id="compassCard"' app/src/main/assets/experimental/index.html
@@ -184,7 +184,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: AZ-Drive-0.6.4-exp-build-13-debug
+          name: AZ-Drive-0.6.5-exp-build-14-debug
           path: az_drive/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
