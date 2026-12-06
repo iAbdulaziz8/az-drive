@@ -69,6 +69,13 @@ jobs:
           test -f az_drive/app/src/main/AndroidManifest.xml
           test -f az_drive/app/src/main/assets/index.html
 
+      - name: Allow safe internal dashboard navigation in WebView
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/patch_webview_asset_navigation.py
+          grep -Fq 'return !target.startsWith("file:///android_asset/");' az_drive/app/src/main/java/com/azdrive/launcher/MainActivity.java
+
       - name: Diagnose native WebView navigation and touch handling
         shell: bash
         run: |
