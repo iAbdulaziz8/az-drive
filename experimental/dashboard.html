@@ -55,7 +55,8 @@ body{padding:clamp(10px,1.5vw,22px);display:flex;flex-direction:column;gap:clamp
 (function(){
 const $=id=>document.getElementById(id),pad=n=>String(n).padStart(2,'0');
 function tick(){const d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds();$('digital').innerHTML=pad(h)+':'+pad(m)+'<small>'+(h<12?'ص':'م')+'</small>';$('hour').style.transform='translateX(-50%) rotate('+((h%12)*30+m*.5)+'deg)';$('minute').style.transform='translateX(-50%) rotate('+(m*6+s*.1)+'deg)';$('second').style.transform='translateX(-50%) rotate('+(s*6)+'deg)';$('date').innerHTML=new Intl.DateTimeFormat('ar-SA-u-ca-gregory',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d)+'<br>'+new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(d)+' هـ · الرياض'}
-document.querySelectorAll('.num span').forEach((el,i)=>{const a=i*Math.PI/6;el.style.left=(50+40*Math.sin(a))+'%';el.style.top=(50-40*Math.cos(a))+'%';});\ntick();setInterval(tick,1000);
+document.querySelectorAll('.num span').forEach((el,i)=>{const a=i*Math.PI/6;el.style.left=(50+40*Math.sin(a))+'%';el.style.top=(50-40*Math.cos(a))+'%';});
+tick();setInterval(tick,1000);
 let paused=false;$('play').addEventListener('click',()=>{paused=!paused;$('play').textContent=paused?'▶':'Ⅱ';});
 let left=37*60+42;setInterval(()=>{if(left>0)left--;const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;$('countdown').textContent=pad(h)+':'+pad(m)+':'+pad(s)},1000);
 })();
