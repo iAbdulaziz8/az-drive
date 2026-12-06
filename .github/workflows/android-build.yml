@@ -120,15 +120,15 @@ jobs:
           python3 scripts/install_experimental_dashboard.py
           test -s az_drive/app/src/main/assets/experimental/index.html
           grep -q 'AZ EXPERIMENTAL' az_drive/app/src/main/assets/index.html
-          node --check <(python3 - <<'PY'
+          python3 - <<'PY'
           from pathlib import Path
           import re
           s=Path('az_drive/app/src/main/assets/experimental/index.html').read_text(encoding='utf-8')
           m=re.search(r'<script>(.*?)</script>',s,re.S)
           if not m: raise SystemExit('Experimental dashboard JavaScript block missing')
-          print(m.group(1))
+          Path('/tmp/az-drive-experimental-check.js').write_text(m.group(1),encoding='utf-8')
           PY
-          )
+          node --check /tmp/az-drive-experimental-check.js
           echo "Standalone experimental dashboard installed and syntax checked."
 
       - name: Set release version
