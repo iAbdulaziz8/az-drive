@@ -1,4 +1,4 @@
-name: AZ Drive Android Build
+name: AZ Drive Android Build – Experimental Dashboard
 # Re-run after correcting the compass patch validation
 # Rebuild after correcting the weather-card compass button placement.
 # Build refined compass panel alignment, SUV glyph, and single back control.
@@ -8,10 +8,13 @@ on:
   push:
     branches:
       - feature/phase-2-webview-dashboard
+      - experimental/dynamic-premium-cards
     paths:
       - 'az_drive_project(9).zip'
       - 'scripts/patch_weather_ncm.py'
       - 'scripts/patch_compass_ui.py'
+      - 'experimental/dashboard.html'
+      - 'scripts/install_experimental_dashboard.py'
       - '.github/workflows/android-build.yml'
   workflow_dispatch:
 
@@ -24,7 +27,7 @@ concurrency:
 
 jobs:
   debug-build:
-    name: Build AZ Drive 0.6.4-exp debug APK
+    name: Build AZ Drive Experimental Dynamic Premium debug APK
     runs-on: ubuntu-latest
     timeout-minutes: 30
 
@@ -110,6 +113,24 @@ jobs:
           PY
           node --check /tmp/az-drive-compass-check.js
 
+      - name: Install isolated experimental dashboard
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/install_experimental_dashboard.py
+          test -s az_drive/app/src/main/assets/experimental/index.html
+          grep -q 'AZ EXPERIMENTAL' az_drive/app/src/main/assets/index.html
+          node --check <(python3 - <<'PY'
+          from pathlib import Path
+          import re
+          s=Path('az_drive/app/src/main/assets/experimental/index.html').read_text(encoding='utf-8')
+          m=re.search(r'<script>(.*?)</script>',s,re.S)
+          if not m: raise SystemExit('Experimental dashboard JavaScript block missing')
+          print(m.group(1))
+          PY
+          )
+          echo "Standalone experimental dashboard installed and syntax checked."
+
       - name: Set release version
         working-directory: az_drive
         shell: bash
@@ -125,7 +146,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: AZ-Drive-0.6.4-exp-build-13-debug
+          name: AZ-Drive-Experimental-Dynamic-Premium-debug
           path: az_drive/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
