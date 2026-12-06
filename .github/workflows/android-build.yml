@@ -171,8 +171,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sed -i "s/versionCode 12/versionCode 12/; s/versionName '0.6.3-exp'/versionName '0.6.3-exp'/" app/build.gradle
+          sed -i "s/versionCode 12/versionCode 13/; s/versionName '0.6.3-exp'/versionName '0.6.4-exp'/" app/build.gradle
           grep -nE 'versionCode|versionName' app/build.gradle
+          grep -q 'id="openSettings"' app/src/main/assets/experimental/index.html
+          grep -q 'id="compassCard"' app/src/main/assets/experimental/index.html
+          grep -q 'localStorage.setItem(settingsKey' app/src/main/assets/experimental/index.html
 
       - name: Build debug APK
         working-directory: az_drive
@@ -181,7 +184,7 @@ jobs:
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
-          name: AZ-Drive-Experimental-Dynamic-Premium-debug
+          name: AZ-Drive-0.6.4-exp-build-13-debug
           path: az_drive/app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
           retention-days: 14
