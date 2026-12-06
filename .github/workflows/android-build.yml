@@ -120,6 +120,9 @@ jobs:
           python3 scripts/install_experimental_dashboard.py
           test -s az_drive/app/src/main/assets/experimental/index.html
           grep -q 'AZ EXPERIMENTAL' az_drive/app/src/main/assets/index.html
+          grep -q "window.location.href='experimental/index.html'" az_drive/app/src/main/assets/index.html
+          grep -q "window.location.href='../index.html'" az_drive/app/src/main/assets/experimental/index.html
+          if grep -q '<iframe' az_drive/app/src/main/assets/index.html; then echo "Experimental iframe navigation is not supported in this WebView configuration"; exit 1; fi
           python3 - <<'PY'
           from pathlib import Path
           import re
