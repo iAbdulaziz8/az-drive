@@ -2,6 +2,7 @@ name: AZ Drive Android Build
 # Re-run after correcting the compass patch validation
 # Rebuild after correcting the weather-card compass button placement.
 # Build refined compass panel alignment, SUV glyph, and single back control.
+# Build with simplified directional arrow in place of the car glyph.
 
 on:
   push:
