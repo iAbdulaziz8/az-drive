@@ -94,13 +94,117 @@ body{gap:var(--card-gap)}
 @media(max-width:850px){.grid{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;grid-template-areas:"clock weather" "prayer media"}.compass-dial{width:min(42vw,230px)}}
 @media(max-width:680px){.grid{grid-template-columns:1fr;grid-template-rows:230px 240px 230px 240px;grid-template-areas:"clock" "weather" "prayer" "media"}.compass-dial{width:min(52vw,190px)}.settings-grid{grid-template-columns:1fr}}
 
-.prayer-item .pico{height:24px;display:grid;place-items:center}.pico svg{width:19px;height:19px;stroke:var(--cyan);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.compass-dial .compass-ticks{mask:radial-gradient(circle,transparent 0 72%,#000 73% 100%)}.compass-arrow.wind:after,.compass-arrow.qibla:after{content:"";position:absolute;top:18px;left:50%;height:calc(100% - 18px);border-left:2px dashed var(--arrow-color);transform:translateX(-50%)}.compass-arrow.qibla:before{border-bottom-color:#39d99a}.compass-arrow.qibla:after{border-left-style:solid}</style></head>
+.prayer-item .pico{height:24px;display:grid;place-items:center}.pico svg{width:19px;height:19px;stroke:var(--cyan);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.compass-dial .compass-ticks{mask:radial-gradient(circle,transparent 0 72%,#000 73% 100%)}.compass-arrow.wind:after,.compass-arrow.qibla:after{content:"";position:absolute;top:18px;left:50%;height:calc(100% - 18px);border-left:2px dashed var(--arrow-color);transform:translateX(-50%)}.compass-arrow.qibla:before{border-bottom-color:#39d99a}.compass-arrow.qibla:after{border-left-style:solid}
+/* Approved Prayer Card Design 02 — exact structure, GPS city label inline */
+.prayer{grid-area:prayer;padding:clamp(8px,1vw,14px);display:grid;grid-template-rows:auto minmax(82px,1fr) auto minmax(58px,.78fr) auto;gap:clamp(4px,.55vw,8px);background:linear-gradient(150deg,#061a32 0%,#031225 100%);border:1px solid rgba(39,197,255,.78);box-shadow:0 0 16px rgba(39,197,255,.1),inset 0 0 20px rgba(39,197,255,.07)}
+.prayer:before{width:48%;left:26%;height:2px}
+.prayer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;direction:ltr}
+.prayer-hijri{display:flex;align-items:center;gap:6px;color:#e7f6ff;font-size:clamp(9px,.9vw,13px);font-weight:750;min-width:0;direction:rtl}
+.prayer-hijri svg{width:clamp(16px,1.6vw,24px);height:clamp(16px,1.6vw,24px);stroke:var(--cyan);fill:none;stroke-width:2;flex:none}
+.prayer-heading{display:flex;flex-direction:column;align-items:flex-end;gap:2px;min-width:0;max-width:52%;direction:rtl}
+.prayer-title{display:flex;align-items:center;gap:7px;font-weight:900;font-size:clamp(13px,1.35vw,19px);white-space:nowrap}
+.prayer-title svg{width:clamp(20px,2vw,30px);height:clamp(20px,2vw,30px);stroke:var(--cyan);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.prayer-location{display:flex;align-items:flex-start;gap:4px;max-width:100%;min-width:0;color:#8ee8ff;font-size:clamp(8px,.82vw,11px);font-weight:650;line-height:1.15;direction:rtl}
+.prayer-location svg{width:12px;height:12px;stroke:var(--cyan);fill:none;stroke-width:2;flex:none;margin-top:0}
+#prayerCity{display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-align:right}
+.prayer-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(5px,.8vw,12px);direction:ltr;min-height:0;overflow:hidden;border-radius:12px;background:linear-gradient(90deg,rgba(2,16,31,.96),rgba(5,25,48,.2) 50%,rgba(2,16,31,.96))}
+.prayer-scenery{position:absolute;inset:0 18%;z-index:0;overflow:hidden;opacity:.92;mask-image:linear-gradient(90deg,transparent 0%,#000 16%,#000 84%,transparent 100%)}
+.prayer-scenery svg{width:100%;height:100%;display:block}
+.prayer-countdown,.prayer-next{position:relative;z-index:1;min-width:0;border:1.5px solid rgba(39,197,255,.88);border-radius:clamp(10px,1.4vw,20px);background:linear-gradient(145deg,rgba(2,18,36,.92),rgba(5,37,66,.82));box-shadow:0 0 12px rgba(39,197,255,.13),inset 0 0 12px rgba(39,197,255,.08);min-height:72%;padding:clamp(6px,.9vw,13px);display:flex;align-items:center;justify-content:center;gap:clamp(7px,1vw,14px)}
+.prayer-countdown{direction:ltr;justify-content:flex-start}
+.prayer-countdown>svg{width:clamp(22px,3vw,43px);height:clamp(22px,3vw,43px);color:#ffd32e;stroke:currentColor;flex:none}
+.prayer-countdown-copy{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+.prayer-countdown-copy span{color:#e8f5ff;font-size:clamp(9px,.95vw,13px);font-weight:700;direction:rtl}
+.prayer-countdown-copy span b{color:#fff}
+.prayer-countdown strong{font-size:clamp(17px,2.4vw,34px);font-weight:900;color:#fff;letter-spacing:.2px;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.08}
+.prayer-next{direction:rtl;flex-direction:column;gap:1px;text-align:center;align-items:center;border-color:rgba(39,197,255,.94);box-shadow:0 0 16px rgba(39,197,255,.22),inset 0 0 14px rgba(39,197,255,.1)}
+.prayer-next span{color:#9edfff;font-size:clamp(9px,.85vw,12px)}
+.prayer-next strong{color:#fff;font-size:clamp(15px,1.8vw,25px);font-weight:900;line-height:1.1}
+.prayer-next b{color:#fff;font-size:clamp(20px,2.8vw,39px);font-weight:900;line-height:1.1;direction:ltr;font-variant-numeric:tabular-nums}
+.prayer-progress{display:flex;align-items:center;gap:clamp(7px,.9vw,13px);padding:0 clamp(2px,.4vw,6px);color:#d6f5ff;min-height:16px}
+.prayer-progress>svg{width:clamp(18px,2.3vw,32px);height:clamp(15px,1.8vw,25px);flex:none}
+.prayer-progress-track{position:relative;height:clamp(7px,.85vw,12px);flex:1;background:linear-gradient(90deg,#244965,#275b7d);border-radius:30px;box-shadow:inset 0 1px 3px #0008;overflow:visible}
+.prayer-progress-fill{width:0%;height:100%;border-radius:30px;background:linear-gradient(90deg,#08c8ed,#32dcff);box-shadow:0 0 10px #08c8ed;transition:width .6s ease}
+.prayer-progress-knob{position:absolute;top:50%;left:0%;width:clamp(12px,1.65vw,23px);height:clamp(12px,1.65vw,23px);border-radius:50%;background:radial-gradient(circle,#d4fbff 0,#70eaff 60%,#13bbef 100%);box-shadow:0 0 12px #29d7ff;transform:translate(-50%,-50%);transition:left .6s ease}
+.prayer-times{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));direction:rtl;align-items:stretch;min-height:0;border:1px solid rgba(39,197,255,.82);border-radius:clamp(10px,1.3vw,18px);background:rgba(1,14,28,.8);padding:clamp(3px,.42vw,6px);overflow:hidden;gap:0}
+.prayer-item{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:clamp(3px,.5vw,8px) 2px;min-width:0;border:0;border-left:1px solid rgba(39,197,255,.6);border-radius:0;background:transparent;gap:clamp(1px,.22vw,3px);overflow:hidden}
+.prayer-item:last-child{border-left:0}
+.prayer-item .pico{height:clamp(17px,2.15vw,31px);display:grid;place-items:center;color:#ffd339;font-size:clamp(16px,2vw,28px);line-height:1}
+.prayer-item .pico svg{width:clamp(16px,1.8vw,26px);height:clamp(16px,1.8vw,26px);stroke:currentColor;fill:none;stroke-width:1.8}
+.prayer-item b{display:block;font-size:clamp(9px,1.08vw,15px);margin:1px 0;color:#f4f9ff;white-space:nowrap}
+.prayer-item span{display:block;color:#f4f9ff;font-size:clamp(11px,1.45vw,20px);font-weight:850;direction:ltr;white-space:nowrap;font-variant-numeric:tabular-nums}
+.prayer-item.active{border:1.5px solid #13d7ff;border-radius:clamp(8px,1vw,15px);background:linear-gradient(180deg,rgba(0,187,233,.36),rgba(0,67,111,.42));box-shadow:0 0 14px rgba(0,207,255,.32),inset 0 0 13px rgba(0,207,255,.2)}
+.prayer-item.active .pico,.prayer-item.active b,.prayer-item.active span{color:#13dcff}
+.prayer-status{display:none;color:#ffc65c;font-size:9px;text-align:center;min-height:0}
+@media(max-width:680px){.prayer{grid-template-rows:auto minmax(88px,1fr) auto minmax(62px,.8fr) auto}.prayer-countdown strong{font-size:clamp(15px,4vw,24px)}.prayer-next b{font-size:clamp(18px,4.3vw,28px)}.prayer-item span{font-size:clamp(10px,2.8vw,15px)}}
+@media(max-height:380px){.prayer{padding:6px;gap:3px}.prayer-head{min-height:18px}.prayer-hero{min-height:70px}.prayer-countdown,.prayer-next{min-height:65%;padding:4px}.prayer-times{min-height:45px}.prayer-progress{min-height:11px}}
+
+</style></head>
 <body>
 <header class="topbar"><div class="brand"><span class="brand-mark">AZ</span><span>AZ DRIVE</span><span class="tag">EXPERIMENTAL</span></div><div class="actions"><span class="pill">DYNAMIC · PREMIUM</span><button class="settings-btn" id="openSettings" type="button">⚙ التخصيص</button><button class="back" type="button" onclick="window.location.href='../index.html'">العودة للواجهة الحالية ↩</button></div></header>
 <main class="grid">
 <section class="card clock"><div class="card-head"><div class="card-title"><span class="ico">◷</span> الساعة والتاريخ</div><span class="sub">توقيت الجهاز · 24 ساعة</span></div><div><div class="digital" id="digital">--:--<small>م</small></div><div class="dateblock" id="date">جاري تحميل التاريخ…<br>الرياض</div></div><div class="analog" id="analog"><div class="num"><span style="--a:0deg">12</span><span style="--a:30deg">1</span><span style="--a:60deg">2</span><span style="--a:90deg">3</span><span style="--a:120deg">4</span><span style="--a:150deg">5</span><span style="--a:180deg">6</span><span style="--a:210deg">7</span><span style="--a:240deg">8</span><span style="--a:270deg">9</span><span style="--a:300deg">10</span><span style="--a:330deg">11</span></div><i class="hand hour" id="hour"></i><i class="hand minute" id="minute"></i><i class="hand second" id="second"></i><i class="hub"></i></div></section>
 <section class="card weather"><div class="card-head"><div class="card-title"><span class="ico">☾</span> الطقس</div><span class="sub">الرياض · بيانات تجريبية</span></div><div class="weather-main"><div><div class="temp">18°</div><div class="condition">صحو · أجواء صافية</div><div class="highlow"><span>↑ <b>29°</b></span><span>↓ <b>16°</b></span></div></div><div class="weather-icon">☾</div></div><div class="metrics"><div class="metric"><div class="mi"><svg viewBox="0 0 24 24"><path d="M3 8h10c3 0 3-4 0-4M2 13h16c4 0 4-5 1-5M4 18h8c3 0 3-4 0-4"/></svg></div><strong>9</strong><span>كم/س · الرياح</span></div><div class="metric"><div class="mi"><svg viewBox="0 0 24 24"><path d="M12 2C9 7 5 11 5 15a7 7 0 0 0 14 0c0-4-4-8-7-13Z"/><path d="M9 16a3 3 0 0 0 3 3"/></svg></div><strong>45%</strong><span>الرطوبة</span></div><div class="metric"><div class="mi"><svg viewBox="0 0 24 24"><path d="M14 14.8V5a3 3 0 0 0-6 0v9.8a5 5 0 1 0 6 0Z"/><path d="M11 8v9"/></svg></div><strong>15°</strong><span>المحسوسة</span></div><div class="metric"><div class="mi"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg></div><strong>5</strong><span>UV</span></div><div class="metric"><div class="mi"><svg viewBox="0 0 24 24"><path d="M20 4C10 4 5 8 5 15c0 3 2 5 5 5 7 0 10-7 10-16Z"/><path d="M4 21c4-6 7-9 12-12"/></svg></div><strong>جيدة</strong><span>جودة الهواء</span></div></div><button class="compass-shortcut" id="openCompass" type="button"><span class="shortcut-icon">➤</span><span class="shortcut-copy"><b>البوصلة واتجاه الرياح</b><small>اتجاه السيارة · سرعة الرياح · الهبّات · القبلة</small></span><span class="shortcut-value">9 <small>كم/س</small>　›</span></button></section>
-<section class="card prayer"><div class="card-head"><div class="card-title"><span class="ico">۞</span> مواقيت الصلاة</div><span class="sub">الرياض · بيانات عرض تجريبية</span></div><div class="next-prayer"><div><span class="label">الصلاة القادمة</span><strong>المغرب</strong></div><div class="countdown"><strong id="countdown">00:37:42</strong><span>الوقت المتبقي · نموذج توضيحي</span></div></div><div class="prayers"><div class="prayer-item"><div class="pico"><svg viewBox="0 0 24 24"><path d="M12 3v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/><circle cx="12" cy="12" r="4"/></svg></div><b>الفجر</b><span>05:13</span></div><div class="prayer-item"><div class="pico"><svg viewBox="0 0 24 24"><path d="M3 17h18M5 17a7 7 0 0 1 14 0M12 4v5m-3-3 3-3 3 3"/></svg></div><b>الشروق</b><span>06:34</span></div><div class="prayer-item"><div class="pico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4m0-14.2-1.4 1.4M6.3 17.7l-1.4 1.4"/></svg></div><b>الظهر</b><span>12:05</span></div><div class="prayer-item"><div class="pico"><svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg></div><b>العصر</b><span>15:11</span></div><div class="prayer-item active"><div class="pico"><svg viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0M12 10l4-3M12 18h.01"/></svg></div><b>المغرب</b><span>17:36</span></div></div></section>
+<section class="card prayer" id="prayerCard">
+  <div class="prayer-head">
+    <div class="prayer-hijri"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M8 14h2m4 0h2m-8 3h2"/></svg><span id="prayerHijri">جارٍ تحديد التاريخ الهجري</span></div>
+    <div class="prayer-heading">
+      <div class="prayer-title"><span>مواقيت الصلاة</span><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 42V20L24 7l19 13v22M2 42h44M15 42V27a9 9 0 0 1 18 0v15M21 27h6M24 2v5M9 20v-5m30 5v-5"/></svg></div>
+      <div class="prayer-location" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span id="prayerCity" title="الموقع الحالي">جارٍ تحديد الموقع...</span></div>
+    </div>
+  </div>
+  <div class="prayer-hero">
+    <div class="prayer-scenery" aria-hidden="true">
+      <svg viewBox="0 0 700 230" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="prSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#293d78"/><stop offset=".48" stop-color="#9b628e"/><stop offset="1" stop-color="#f0a25e"/></linearGradient>
+          <linearGradient id="prMosque" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc56d"/><stop offset="1" stop-color="#9a4a25"/></linearGradient>
+          <radialGradient id="prGlow"><stop offset="0" stop-color="#ffcb78" stop-opacity=".75"/><stop offset="1" stop-color="#ffcb78" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="700" height="230" fill="url(#prSky)"/>
+        <circle cx="360" cy="116" r="180" fill="url(#prGlow)"/>
+        <path d="M0 178Q90 156 160 177T330 169T520 175T700 164V230H0Z" fill="#101d35" opacity=".72"/>
+        <g fill="#10182c" opacity=".9"><path d="M0 171h28v-43h16v43h20v-31h12v31h30v-54h15v54h25v-30h22v30h32v-45h17v45h20v-27h18v27h32v-38h17v38h25v-28h16v28h25v-48h20v48h30v-30h20v30h28v-47h19v47h26v-28h18v28h35v-44h22v44h31v-31h23v31h34v-50h20v50h25v-32h20v32h22v-42h20v42h20v52H0Z"/></g>
+        <g fill="url(#prMosque)" stroke="#ffcb78" stroke-opacity=".7" stroke-width="1.4">
+          <path d="M198 194V123h304v71Z"/>
+          <path d="M236 123Q350 20 464 123Z"/>
+          <path d="M327 75Q350 25 373 75Q381 98 390 123H310Q319 98 327 75Z"/>
+          <path d="M186 194V83h15V56h8V83h15v111Z"/>
+          <path d="M479 194V75h15V48h8V75h15v119Z"/>
+          <path d="M268 194V104h12v-18h8v18h12v90M410 194V104h12v-18h8v18h12v90"/>
+          <path d="M183 83h44M476 75h44M324 78h52" fill="none" stroke="#ffd98a" stroke-width="3"/>
+        </g>
+        <g fill="#15213a"><path d="M332 194v-29q18-30 36 0v29Z"/><path d="M218 194v-19q11-20 22 0v19ZM460 194v-19q11-20 22 0v19Z"/><path d="M282 194v-31q12-23 24 0v31ZM394 194v-31q12-23 24 0v31Z"/></g>
+        <g fill="#ffd47b"><path d="M194 98h5v8h-5zm302-7h5v8h-5zm-146 25h6v10h-6zm-70 30h5v9h-5zm142 0h5v9h-5z"/></g>
+        <g fill="#101a31"><path d="M65 198q-5-31 11-54q-2 29 9 36q0-26 17-40q-7 27 4 58Z"/><path d="M598 198q-5-31 11-54q-2 29 9 36q0-26 17-40q-7 27 4 58Z"/></g>
+        <path d="M0 205Q170 193 350 205T700 201V230H0Z" fill="#07172c"/>
+      </svg>
+    </div>
+    <div class="prayer-countdown countdown">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5h22v5H13zM13 38h22v5H13zM14 10h20l-7 12 7 16H14l7-16z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
+      <div class="prayer-countdown-copy"><span>متبقي على <b id="nextPrayerName">الصلاة القادمة</b></span><strong id="countdown">--:--:--</strong></div>
+    </div>
+    <div class="prayer-next">
+      <span id="nextPrayerLabel">الصلاة القادمة</span>
+      <strong id="nextPrayerTimeName">—</strong>
+      <b id="nextPrayerTime">--:--</b>
+    </div>
+  </div>
+  <div class="prayer-progress" aria-label="تقدم اليوم">
+    <svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 26h40M8 26a16 16 0 0 1 32 0M24 2v6M7 9l4 4m30-4-4 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M24 17v9" stroke="currentColor" stroke-width="2.5"/></svg>
+    <div class="prayer-progress-track"><div class="prayer-progress-fill" id="prayerProgressFill"></div><span class="prayer-progress-knob" id="prayerProgressKnob"></span></div>
+    <svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 26h40M8 26a16 16 0 0 1 32 0M24 2v6M7 9l4 4m30-4-4 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M24 17v9" stroke="currentColor" stroke-width="2.5"/></svg>
+  </div>
+  <div class="prayer-times" id="timesGrid" aria-label="مواقيت الصلوات">
+    <div class="prayer-item active" data-prayer="Fajr"><div class="pico">۞</div><b>الفجر</b><span>--:--</span></div>
+    <div class="prayer-item" data-prayer="Sunrise"><div class="pico">☼</div><b>الشروق</b><span>--:--</span></div>
+    <div class="prayer-item" data-prayer="Dhuhr"><div class="pico">☀</div><b>الظهر</b><span>--:--</span></div>
+    <div class="prayer-item" data-prayer="Asr"><div class="pico">☀</div><b>العصر</b><span>--:--</span></div>
+    <div class="prayer-item" data-prayer="Maghrib"><div class="pico">◒</div><b>المغرب</b><span>--:--</span></div>
+    <div class="prayer-item" data-prayer="Isha"><div class="pico">☾</div><b>العشاء</b><span>--:--</span></div>
+  </div>
+  <div class="prayer-status" id="prayerStatus" aria-live="polite">جارٍ تحديث المواقيت حسب موقعك...</div>
+</section>
 <section class="card media"><div class="card-head"><div class="card-title"><span class="ico">♫</span> الوسائط</div><span class="sub">تصميم تجريبي · واجهة التحكم</span></div><div class="media-body"><div class="art"><span>♫</span></div><div class="track"><h2>Another Love</h2><p>Tom Odell</p><div class="source"><span>●</span> مصدر التشغيل · Spotify (مثال)</div><div class="progress"><i></i></div><div class="times"><span>2:18</span><span>4:04</span></div><div class="controls"><button aria-label="عشوائي">⤨</button><button aria-label="السابق">◀|</button><button class="play" id="play" aria-label="تشغيل أو إيقاف">Ⅱ</button><button aria-label="التالي">|▶</button><button aria-label="تكرار">↻</button></div></div></div></section>
 <div class="compass-modal" id="compassModal"><section class="card compass" id="compassCard"><div class="compass-modal-head"><span>تفاصيل الاتجاهات</span><button type="button" id="closeCompass" aria-label="إغلاق">×</button></div><div class="card-head"><div class="card-title"><span class="ico">◎</span> البوصلة</div><span class="sub" id="headingStatus">اتجاه الجهاز</span></div><div class="compass-wrap"><div class="compass-dial"><div class="compass-ticks"></div><span class="compass-label n">N</span><span class="compass-label e">E</span><span class="compass-label s">S</span><span class="compass-label w">W</span><div class="compass-arrow wind" id="windArrow"></div><div class="compass-arrow qibla" id="qiblaArrow"></div><div class="compass-car" id="compassCar"><svg viewBox="0 0 80 80" aria-label="سهم اتجاه السيارة"><path d="M40 5 L68 72 L40 55 L12 72 Z" fill="#27c5ff" stroke="#eafaff" stroke-width="2.5" stroke-linejoin="round"/><path d="M40 18 L40 55" stroke="#ffffff" stroke-width="2" opacity=".75"/></svg></div></div></div><div class="compass-values"><div class="compass-value"><small>اتجاه السيارة</small><b id="carHeading">--°</b></div><div class="compass-value"><small>اتجاه الرياح</small><b id="windHeading">157°</b></div><div class="compass-value"><small>القبلة · الرياض</small><b id="qiblaHeading">--°</b></div><div class="compass-value"><small>سرعة الرياح</small><b>9 كم/س</b></div><div class="compass-value"><small>هبات الرياح</small><b>19 كم/س</b></div><div class="compass-value"><small>اتجاه الرياح</small><b>جنوب شرق</b></div></div><div class="compass-legend"><span><i class="dot" style="background:#2f8fff"></i> السيارة</span><span><i class="dot" style="background:#ffad42"></i> الرياح</span><span><i class="dot" style="background:#39d99a"></i> القبلة</span></div></section></div></main><footer class="foot"><span>AZ DRIVE · EXPERIMENTAL UI</span><span>هذه معاينة تصميمية مستقلة ولا تغيّر بيانات النسخة الأساسية</span></footer>
 <div class="settings-modal" id="settingsModal" aria-hidden="true"><section class="settings-panel settings-panel-wide" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
@@ -179,6 +283,126 @@ document.getElementById('windHeading').textContent='157°';
 if(!('ondeviceorientationabsolute' in window)&&!('ondeviceorientation' in window))document.getElementById('headingStatus').textContent='مستشعر الاتجاه غير متاح';
 
 let paused=false;$('play').addEventListener('click',()=>{paused=!paused;$('play').textContent=paused?'▶':'Ⅱ';});
-let left=37*60+42;setInterval(()=>{if(left>0)left--;const h=Math.floor(left/3600),m=Math.floor(left%3600/60),s=left%60;$('countdown').textContent=pad(h)+':'+pad(m)+':'+pad(s)},1000);
+
+/* Prayer Card Design 02 — live GPS, city label and local prayer schedule */
+const prayerCfg={lat:null,lon:null,city:'',timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Riyadh',today:null,tomorrow:null,nextEpoch:null,nextKey:null,lastGps:null,watchId:null};
+const prayerSlots=[
+ {key:'Fajr',name:'الفجر',icon:'<svg viewBox="0 0 24 24"><path d="M3 20h18M5 20v-7l7-6 7 6v7M9 20v-5h6v5M12 3v4"/></svg>'},
+ {key:'Sunrise',name:'الشروق',icon:'<svg viewBox="0 0 24 24"><path d="M3 19h18M5 19a7 7 0 0 1 14 0M12 2v4M4.8 6.8l2.1 2.1m10.2-2.1L15 8.9"/></svg>'},
+ {key:'Dhuhr',name:'الظهر',icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.1 2.1m11.4 11.4 2.1 2.1m0-15.6-2.1 2.1M6.3 17.7l-2.1 2.1"/></svg>'},
+ {key:'Asr',name:'العصر',icon:'<svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="4"/><path d="M12 1v3M3.5 4.5l2.2 2.2m12.6 0 2.2-2.2M1 13h3m16 0h3M5 20h14"/></svg>'},
+ {key:'Maghrib',name:'المغرب',icon:'<svg viewBox="0 0 24 24"><path d="M3 19h18M5 19a7 7 0 0 1 14 0M12 3v4M4.8 7l2 2m10.4 0 2-2"/></svg>'},
+ {key:'Isha',name:'العشاء',icon:'<svg viewBox="0 0 24 24"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg>'}
+];
+const prayerCacheKey='az.drive.prayer.location.v1';
+function setPrayerText(id,value){const el=document.getElementById(id);if(el)el.textContent=value}
+function prayerFormatDate(d){return String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+d.getFullYear()}
+function prayerDateParts(date,zone){
+ const p=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(date);
+ const v={};p.forEach(x=>{if(x.type!=='literal')v[x.type]=Number(x.value)});return {year:v.year,month:v.month,day:v.day};
+}
+function prayerAddDay(p,n){const d=new Date(Date.UTC(p.year,p.month-1,p.day+n));return {year:d.getUTCFullYear(),month:d.getUTCMonth()+1,day:d.getUTCDate()}}
+function prayerDateString(p){return String(p.day).padStart(2,'0')+'-'+String(p.month).padStart(2,'0')+'-'+p.year}
+function prayerTimeParts(date,zone){
+ const p=new Intl.DateTimeFormat('en-GB',{timeZone:zone,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);
+ const v={};p.forEach(x=>{if(x.type!=='literal')v[x.type]=Number(x.value)});return v;
+}
+function prayerWallTimeToEpoch(dp,raw,zone){
+ const m=String(raw||'').match(/(\d{1,2}):(\d{2})/);if(!m)return NaN;
+ const target=Date.UTC(dp.year,dp.month-1,dp.day,+m[1],+m[2],0);let guess=target;
+ for(let i=0;i<3;i++){const p=prayerTimeParts(new Date(guess),zone);const actual=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second||0);guess+=target-actual}
+ return guess;
+}
+function prayerParseTime(v){const m=String(v||'').match(/(\d{1,2}):(\d{2})/);return m?String(m[1]).padStart(2,'0')+':'+m[2]:'--:--'}
+async function prayerFetchDay(lat,lon,dp){
+ const url='https://api.aladhan.com/v1/timings/'+prayerDateString(dp)+'?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&method=4';
+ const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error('Prayer times service returned '+res.status);
+ const json=await res.json();if(json.code!==200||!json.data||!json.data.timings)throw new Error('Prayer times response is incomplete');return json.data;
+}
+async function prayerCityName(lat,lon){
+ const url='https://api.bigdatacloud.net/data/reverse-geocode-client?latitude='+encodeURIComponent(lat)+'&longitude='+encodeURIComponent(lon)+'&localityLanguage=ar';
+ const res=await fetch(url,{cache:'no-store'});if(!res.ok)throw new Error('Location name lookup failed');
+ const j=await res.json();const parts=[j.city,j.locality,j.localityInfo&&j.localityInfo.administrative&&j.localityInfo.administrative[0]&&j.localityInfo.administrative[0].name,j.principalSubdivision];
+ const city=parts.find(x=>typeof x==='string'&&x.trim());return city?city.trim():'موقعك الحالي';
+}
+function prayerHijriText(data){
+ const h=data&&data.date&&data.date.hijri;if(!h)return new Intl.DateTimeFormat('ar-SA-u-ca-islamic',{day:'numeric',month:'long',year:'numeric'}).format(new Date())+' هـ';
+ return (h.day||'')+' '+((h.month&&h.month.ar)||'')+' '+(h.year||'')+' هـ';
+}
+function prayerMakeTile(slot,time,active){
+ return '<div class="prayer-item'+(active?' active':'')+'" data-prayer="'+slot.key+'"><div class="pico">'+slot.icon+'</div><b>'+slot.name+'</b><span>'+prayerParseTime(time)+'</span></div>';
+}
+function prayerRender(data,dp){
+ const times=data.timings;const now=Date.now();const zone=prayerCfg.timezone;
+ setPrayerText('prayerHijri',prayerHijriText(data));
+ const ordinary=['Fajr','Dhuhr','Asr','Maghrib','Isha'];
+ let next=null;
+ for(const key of ordinary){const epoch=prayerWallTimeToEpoch(dp,times[key],zone);if(epoch>now){next={key,epoch,data};break}}
+ if(!next){
+   if(prayerCfg.tomorrow&&prayerCfg.tomorrow.timings){const t=prayerCfg.tomorrow.timings.Fajr;next={key:'Fajr',epoch:prayerWallTimeToEpoch(prayerAddDay(dp,1),t,zone),data:prayerCfg.tomorrow,timeOverride:t}}
+   else {next={key:'Fajr',epoch:prayerWallTimeToEpoch(prayerAddDay(dp,1),times.Fajr,zone)+86400000,data,timeOverride:times.Fajr}}
+ }
+ prayerCfg.nextEpoch=next.epoch;prayerCfg.nextKey=next.key;prayerCfg.today=data;prayerCfg.todayParts=dp;
+ const selected=prayerSlots.find(x=>x.key===next.key)||prayerSlots[0];
+ setPrayerText('nextPrayerName',selected.name);setPrayerText('nextPrayerTimeName',selected.name);setPrayerText('nextPrayerTime',prayerParseTime(next.timeOverride||times[next.key]));
+ document.getElementById('timesGrid').innerHTML=prayerSlots.map(slot=>prayerMakeTile(slot,times[slot.key],slot.key===next.key)).join('');
+ const sunrise=prayerWallTimeToEpoch(dp,times.Sunrise,zone);const sunset=prayerWallTimeToEpoch(dp,times.Maghrib,zone);
+ const pct=Math.max(0,Math.min(1,(now-sunrise)/Math.max(1,sunset-sunrise)))*100;
+ document.getElementById('prayerProgressFill').style.width=pct.toFixed(1)+'%';document.getElementById('prayerProgressKnob').style.left=pct.toFixed(1)+'%';
+ document.getElementById('prayerStatus').style.display='none';
+}
+function prayerTick(){
+ if(!prayerCfg.nextEpoch)return;
+ const left=Math.max(0,prayerCfg.nextEpoch-Date.now());const sec=Math.floor(left/1000);
+ const h=Math.floor(sec/3600),m=Math.floor((sec%3600)/60),s=sec%60;
+ setPrayerText('countdown',String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0'));
+ if(prayerCfg.today&&prayerCfg.todayParts){
+  const t=prayerCfg.today.timings,now=Date.now(),sunrise=prayerWallTimeToEpoch(prayerCfg.todayParts,t.Sunrise,prayerCfg.timezone),sunset=prayerWallTimeToEpoch(prayerCfg.todayParts,t.Maghrib,prayerCfg.timezone);
+  const pct=Math.max(0,Math.min(1,(now-sunrise)/Math.max(1,sunset-sunrise)))*100;
+  document.getElementById('prayerProgressFill').style.width=pct.toFixed(1)+'%';document.getElementById('prayerProgressKnob').style.left=pct.toFixed(1)+'%';
+ }
+ if(left===0){prayerRefresh().catch(()=>{})}
+}
+async function prayerRefresh(lat,lon){
+ const p=lat==null?{lat:prayerCfg.lat,lon:prayerCfg.lon}:{lat,lon};if(!Number.isFinite(p.lat)||!Number.isFinite(p.lon))return;
+ prayerCfg.lat=p.lat;prayerCfg.lon=p.lon;
+ const now=new Date(),zone=prayerCfg.timezone||'Asia/Riyadh',dp=prayerDateParts(now,zone);
+ const data=await prayerFetchDay(p.lat,p.lon,dp);
+ prayerCfg.timezone=(data.meta&&data.meta.timezone)||zone;
+ const realDp=prayerDateParts(new Date(),prayerCfg.timezone);
+ const actualData=(realDp.year===dp.year&&realDp.month===dp.month&&realDp.day===dp.day)?data:await prayerFetchDay(p.lat,p.lon,realDp);
+ prayerCfg.today=actualData;prayerCfg.todayParts=realDp;
+ const tomorrow=prayerAddDay(realDp,1);
+ try{prayerCfg.tomorrow=await prayerFetchDay(p.lat,p.lon,tomorrow)}catch(e){prayerCfg.tomorrow=null}
+ prayerRender(actualData,realDp);
+ try{const city=await prayerCityName(p.lat,p.lon);prayerCfg.city=city;setPrayerText('prayerCity',city);document.getElementById('prayerCity').title=city}catch(e){if(!prayerCfg.city)setPrayerText('prayerCity','موقعك الحالي')}
+ try{localStorage.setItem(prayerCacheKey,JSON.stringify({lat:p.lat,lon:p.lon,city:prayerCfg.city,at:Date.now()}))}catch(e){}
+ prayerTick();
+}
+function prayerDistanceKm(a,b,c,d){const rad=x=>x*Math.PI/180;const x=rad(c-a),y=rad(d-b),q=Math.sin(x/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(y/2)**2;return 6371*2*Math.atan2(Math.sqrt(q),Math.sqrt(1-q))}
+function prayerLocationSuccess(pos){
+ const lat=pos.coords.latitude,lon=pos.coords.longitude;
+ const moved=prayerCfg.lat==null||prayerDistanceKm(prayerCfg.lat,prayerCfg.lon,lat,lon)>12;
+ prayerCfg.lastGps=Date.now();if(moved||!prayerCfg.today)prayerRefresh(lat,lon).catch(prayerLocationError);
+}
+function prayerLocationError(err){
+ try{const c=JSON.parse(localStorage.getItem(prayerCacheKey)||'null');if(c&&Number.isFinite(c.lat)&&Number.isFinite(c.lon)){prayerCfg.city=c.city||'';setPrayerText('prayerCity',prayerCfg.city||'آخر موقع محفوظ');prayerRefresh(c.lat,c.lon).catch(()=>setPrayerText('prayerStatus','تعذر تحديث المواقيت؛ يعرض آخر موقع محفوظ')) ;return}}catch(e){}
+ setPrayerText('prayerCity','تعذر تحديد الموقع');setPrayerText('prayerStatus','يرجى السماح بالوصول للموقع لتحديث مواقيت الصلاة');document.getElementById('prayerStatus').style.display='block';
+}
+function prayerStartLocation(){
+ if(!navigator.geolocation){prayerLocationError(new Error('Geolocation unavailable'));return}
+ navigator.geolocation.getCurrentPosition(prayerLocationSuccess,prayerLocationError,{enableHighAccuracy:true,timeout:15000,maximumAge:120000});
+ if(prayerCfg.watchId==null)prayerCfg.watchId=navigator.geolocation.watchPosition(pos=>{
+   const lat=pos.coords.latitude,lon=pos.coords.longitude;
+   const moved=prayerCfg.lat==null||prayerDistanceKm(prayerCfg.lat,prayerCfg.lon,lat,lon)>12;
+   if(moved)prayerRefresh(lat,lon).catch(()=>{});
+ },()=>{},{enableHighAccuracy:false,maximumAge:300000,timeout:20000});
+}
+function initPrayerCard(){
+ prayerStartLocation();setInterval(prayerTick,1000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-(prayerCfg.lastGps||0)>180000)prayerStartLocation()});
+}
+
+initPrayerCard();
 })();
 </script></body></html>
