@@ -24,8 +24,8 @@ css='''
 .media #mperm{grid-column:2!important;grid-row:1!important;justify-self:center!important;max-width:100%;font-size:.7rem!important}.media .tm{grid-column:2!important;grid-row:2!important;width:100%!important}.media .ctl{grid-column:2!important;grid-row:3!important;width:100%!important;opacity:1!important;gap:.25rem!important}.media .ctl .p{width:2.6rem!important;height:2.6rem!important;flex:none}
 .weather .stats>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;min-width:0}.weather .stats svg{width:1.45rem;height:1.45rem;stroke-width:2.2}.weather .stats b{font-size:clamp(.85rem,1.15vw,1.05rem)!important}
 '''
-if '/* AZ Drive approved visual correction */' not in s: s=s.replace('</style>',css+'\\n</style>',1)
-old='<section class="card prayer"><h3>مواقيت الصلاة – <span id="pcity">الرياض</span></h3><div id="pl"></div>\\n  <div class="cd"><small><svg class="i" style="width:1.2rem;height:1.2rem;vertical-align:middle;color:var(--a)"><use href="#mosque"/></svg> <span id="cn">الصلاة القادمة</span></small><b id="cc">--:--:--</b></div></section>'
+if '/* AZ Drive approved visual correction */' not in s: s=s.replace('</style>',css+'\n</style>',1)
+old='<section class="card prayer"><h3>مواقيت الصلاة – <span id="pcity">الرياض</span></h3><div id="pl"></div>\n  <div class="cd"><small><svg class="i" style="width:1.2rem;height:1.2rem;vertical-align:middle;color:var(--a)"><use href="#mosque"/></svg> <span id="cn">الصلاة القادمة</span></small><b id="cc">--:--:--</b></div></section>'
 new='<section class="card prayer"><h3><span class="ph-title">مواقيت الصلاة<span class="ph-city" id="pcity">الرياض</span></span><span id="hdp" class="ph-city"></span></h3><div class="cd"><small><svg class="i" style="width:1.1rem;height:1.1rem;vertical-align:middle;color:var(--a)"><use href="#mosque"/></svg> <span id="cn">الصلاة القادمة</span></small><b id="cc">--:--:--</b></div><div id="pday"><i></i></div><div id="pl"></div></section>'
 if old in s: s=s.replace(old,new,1)
 elif 'id="pday"' not in s: raise SystemExit('Prayer markup did not match')
@@ -34,7 +34,7 @@ new_fn="function drawP0(){const L=$('#pl');L.innerHTML='';"
 if old_fn in s: s=s.replace(old_fn,new_fn,1)
 anchor="document.querySelectorAll('.pr').forEach(r=>{r.classList.toggle('nx',r.dataset.e==PN[w][0]);r.querySelector('use').setAttribute('href',r.classList.contains('nx')?'#bell':r.dataset.ic)});"
 progress="const ps0=P.t.Fajr.split(':').map(Number),ps1=P.t.Isha.split(':').map(Number),pstart=ps0[0]*3600+ps0[1]*60,pend=ps1[0]*3600+ps1[1]*60,pbar=$('#pday i');if(pbar)pbar.style.width=(Math.max(0,Math.min(1,(now-pstart)/(pend-pstart||1)))*100)+'%';"
-if anchor in s and progress not in s: s=s.replace(anchor,anchor+'\\n '+progress,1)
+if anchor in s and progress not in s: s=s.replace(anchor,anchor+'\n '+progress,1)
 s=s.replace("const D={mode:'auto',a:'#27b6ff',op:70,gl:50};","const D={mode:'auto',a:'#27b6ff',op:36,gl:28};",1)
 p.write_text(s,encoding='utf-8')
 print('Applied approved visual corrections')
