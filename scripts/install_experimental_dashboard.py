@@ -2,16 +2,18 @@ from pathlib import Path
 import shutil
 
 source = Path("experimental/dashboard.html")
+mosque_source = Path("experimental/prayer-mosque.jpg")
 assets = Path("az_drive/app/src/main/assets")
 target_dir = assets / "experimental"
 target = target_dir / "index.html"
 main = assets / "index.html"
 
-if not source.is_file() or not main.is_file():
-    raise SystemExit("Experimental source or main dashboard asset is missing")
+if not source.is_file() or not mosque_source.is_file() or not main.is_file():
+    raise SystemExit("Experimental HTML, mosque artwork, or main dashboard asset is missing")
 
 target_dir.mkdir(parents=True, exist_ok=True)
 shutil.copyfile(source, target)
+shutil.copyfile(mosque_source, target_dir / "prayer-mosque.jpg")
 
 html = main.read_text(encoding="utf-8")
 start = "<!-- AZ-EXPERIMENTAL-ENTRY-START -->"
@@ -40,4 +42,6 @@ for token in ['id="az-experimental-entry"', "window.location.href='experimental/
         raise SystemExit("Experimental navigation wiring missing: " + token)
 if not target.is_file() or target.stat().st_size < 8000:
     raise SystemExit("Experimental dashboard copy is missing or unexpectedly small")
-print("Installed direct same-WebView navigation to the standalone experimental dashboard.")
+if not (target_dir / "prayer-mosque.jpg").is_file():
+    raise SystemExit("Approved mosque background was not copied into Android assets")
+print("Installed standalone experimental dashboard and approved local mosque artwork.")
