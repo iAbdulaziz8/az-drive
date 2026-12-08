@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 p=Path('az_drive/app/src/main/assets/index.html')
 s=p.read_text(encoding='utf-8')
 css='''
