@@ -195,7 +195,7 @@ body{gap:var(--card-gap)}
     <div class="prayer-progress-track"><div class="prayer-progress-fill" id="prayerProgressFill"></div><span class="prayer-progress-knob" id="prayerProgressKnob"></span></div>
     <svg viewBox="0 0 48 32" aria-hidden="true"><path d="M4 26h40M8 26a16 16 0 0 1 32 0M24 2v6M7 9l4 4m30-4-4 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M24 17v9" stroke="currentColor" stroke-width="2.5"/></svg>
   </div>
-  <div class="prayer-times" id="timesGrid" aria-label="مواقيت الصلوات">
+  <div class="prayer-times prayers" id="timesGrid" aria-label="مواقيت الصلوات">
     <div class="prayer-item active" data-prayer="Fajr"><div class="pico">۞</div><b>الفجر</b><span>--:--</span></div>
     <div class="prayer-item" data-prayer="Sunrise"><div class="pico">☼</div><b>الشروق</b><span>--:--</span></div>
     <div class="prayer-item" data-prayer="Dhuhr"><div class="pico">☀</div><b>الظهر</b><span>--:--</span></div>
@@ -267,7 +267,7 @@ document.querySelectorAll('[data-weather]').forEach(b=>b.addEventListener('chang
 const toggleMap={digital:'digital',analog:'analog',date:'date',seconds:'seconds',compassShortcut:'compassShortcut',qibla:'qibla',wind:'wind',heading:'heading',album:'album',source:'source',progress:'progress',controls:'controls',countdown:'countdown',prayerIcons:'prayerIcons',prayerHighlight:'prayerHighlight',sunrise:'sunrise',animations:'animations',glow:'glow'};
 Object.entries(toggleMap).forEach(([id,key])=>{const el=document.getElementById(({digital:'digitalToggle',analog:'analogToggle',date:'dateToggle',seconds:'secondsToggle',compassShortcut:'compassShortcutToggle',qibla:'qiblaToggle',wind:'windToggle',heading:'headingToggle',album:'albumToggle',source:'sourceToggle',progress:'progressToggle',controls:'controlsToggle',countdown:'countdownToggle',prayerIcons:'prayerIconsToggle',prayerHighlight:'prayerHighlightToggle',sunrise:'sunriseToggle',animations:'animationsInput',glow:'glowInput'})[id]);el.addEventListener('change',()=>{prefs.toggles[key]=el.checked;applySettings(prefs)})});
 document.getElementById('timeFormatInput').addEventListener('change',e=>{prefs.timeFormat=e.target.value;localStorage.setItem(settingsKey,JSON.stringify(prefs))});
-document.getElementById('prayerLayoutInput').addEventListener('change',e=>{document.querySelector('.prayers').style.gridTemplateColumns=e.target.value==='tiles'?'repeat(3,1fr)':'repeat(5,1fr)'});
+document.getElementById('prayerLayoutInput').addEventListener('change',e=>{document.querySelector('.prayers').style.gridTemplateColumns=e.target.value==='tiles'?'repeat(3,minmax(0,1fr))':'repeat(6,minmax(0,1fr))'});
 document.getElementById('saveSettings').onclick=()=>{localStorage.setItem(settingsKey,JSON.stringify(prefs));setText('editorStatus','تم حفظ التخصيص على الجهاز');closeEditor()};
 document.getElementById('resetSettings').onclick=()=>{prefs=JSON.parse(JSON.stringify(defaults));applySettings(prefs);document.querySelectorAll('.editor-tab').forEach((x,i)=>x.classList.toggle('active',i===0));document.querySelectorAll('.editor-page').forEach(x=>x.classList.toggle('active',x.dataset.page==='general'));setText('editorStatus','تمت استعادة الإعدادات الافتراضية')};
 applySettings(prefs);
