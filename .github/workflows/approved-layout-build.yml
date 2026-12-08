@@ -1,0 +1,147 @@
+name: AZ Drive 0.6.2-exp — Approved 2x2 Dashboard Build
+
+on:
+  push:
+    branches:
+      - feature/approved-0.6.1-equal-2x2-dashboard
+    paths:
+      - scripts/apply_approved_2x2_layout.py
+      - .github/workflows/approved-layout-build.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: az-drive-approved-layout
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build approved 2x2 dashboard APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDKMANAGER="$(find "\${ANDROID_HOME}/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -n "\${SDKMANAGER}"
+          yes | "\${SDKMANAGER}" --licenses >/dev/null || true
+          "\${SDKMANAGER}" --install "platforms;android-35" "build-tools;35.0.0"
+          test -d "\${ANDROID_HOME}/platforms/android-35"
+          test -d "\${ANDROID_HOME}/build-tools/35.0.0"
+
+      - name: Extract the 0.6.1-exp source baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s 'az_drive_project(9).zip'
+          unzip -q 'az_drive_project(9).zip' -d .
+          test -f az_drive/settings.gradle
+          test -f az_drive/app/build.gradle
+          test -f az_drive/app/src/main/AndroidManifest.xml
+          test -f az_drive/app/src/main/assets/index.html
+          test -f az_drive/app/src/main/java/com/azdrive/launcher/MainActivity.java
+          test -f az_drive/app/src/main/java/com/azdrive/launcher/MediaListener.java
+
+      - name: Restore the approved weather and compass refinements
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/patch_weather_ncm.py
+          python3 scripts/patch_compass_ui.py
+
+      - name: Apply the approved equal 2x2 card layout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/apply_approved_2x2_layout.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p = Path('az_drive/app/src/main/assets/index.html')
+          s = p.read_text(encoding='utf-8')
+          match = re.search(r'<script>(.*?)</script>', s, re.S)
+          if not match:
+              raise SystemExit('Dashboard JavaScript block is missing')
+          Path('/tmp/az-drive-approved-layout.js').write_text(match.group(1), encoding='utf-8')
+          required = [
+              'grid-template-columns:6.4rem 1fr 1fr',
+              'grid-template-areas:"rail clock weather" "rail media prayer" "rail dock dock"',
+              '.map{grid-area:map;display:none!important;',
+              "const SWK=['clock','weather','media','prayer']",
+              "const APPROVED_LAYOUT_REV='equal-four-cards-v1'"
+          ]
+          for token in required:
+              if token not in s:
+                  raise SystemExit('Layout validation failed: ' + token)
+          print('Approved 2x2 layout structure verified.')
+          PY
+          node --check /tmp/az-drive-approved-layout.js
+
+      - name: Set version 0.6.2-exp
+        working-directory: az_drive
+        shell: bash
+        run: |
+          set -euo pipefail
+          sed -i "s/versionCode 10/versionCode 11/; s/versionName '0.6.1-exp'/versionName '0.6.2-exp'/" app/build.gradle
+          grep -nE 'versionCode|versionName' app/build.gradle
+          grep -q "versionCode 11" app/build.gradle
+          grep -q "versionName '0.6.2-exp'" app/build.gradle
+
+      - name: Package updated source
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip -qr AZ-Drive-0.6.2-exp-source.zip \
+            az_drive \
+            scripts/patch_weather_ncm.py \
+            scripts/patch_compass_ui.py \
+            scripts/apply_approved_2x2_layout.py \
+            -x 'az_drive/.gradle/*' 'az_drive/app/build/*'
+
+      - name: Build debug APK
+        working-directory: az_drive
+        run: gradle --no-daemon clean assembleDebug
+
+      - name: Verify APK and compute checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK='az_drive/app/build/outputs/apk/debug/app-debug.apk'
+          test -s "$APK"
+          sha256sum "$APK"
+          aapt dump badging "$APK" | grep -E "package:|application-label:|sdkVersion:|targetSdkVersion:"
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AZ-Drive-0.6.2-exp-build-11-debug
+          path: az_drive/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload updated source
+        uses: actions/upload-artifact@v4
+        with:
+          name: AZ-Drive-0.6.2-exp-source
+          path: AZ-Drive-0.6.2-exp-source.zip
+          if-no-files-found: error
+          retention-days: 14
