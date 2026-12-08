@@ -121,7 +121,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sed -i "s/versionCode 11/versionCode 12/; s/versionName '0.6.2-exp'/versionName '0.6.3-exp'/" app/build.gradle
+          sed -i "s/versionCode [0-9]*/versionCode 12/; s/versionName '[^']*'/versionName '0.6.3-exp'/" app/build.gradle
           grep -nE 'versionCode|versionName' app/build.gradle
           grep -q "versionCode 12" app/build.gradle
           grep -q "versionName '0.6.3-exp'" app/build.gradle
