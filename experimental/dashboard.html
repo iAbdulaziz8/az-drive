@@ -108,8 +108,7 @@ body{gap:var(--card-gap)}
 .prayer-location svg{width:12px;height:12px;stroke:var(--cyan);fill:none;stroke-width:2;flex:none;margin-top:0}
 #prayerCity{display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;text-align:right}
 .prayer-hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr);align-items:center;gap:clamp(5px,.8vw,12px);direction:ltr;min-height:0;overflow:hidden;border-radius:12px;background:linear-gradient(90deg,rgba(2,16,31,.96),rgba(5,25,48,.2) 50%,rgba(2,16,31,.96))}
-.prayer-scenery{position:absolute;inset:0 18%;z-index:0;overflow:hidden;opacity:.92;mask-image:linear-gradient(90deg,transparent 0%,#000 16%,#000 84%,transparent 100%)}
-.prayer-scenery svg{width:100%;height:100%;display:block}
+.prayer-scenery{position:absolute;inset:0 18%;z-index:0;overflow:hidden;opacity:.96;background-image:linear-gradient(90deg,rgba(2,16,31,.18),rgba(2,16,31,.04) 50%,rgba(2,16,31,.18)),url("prayer-mosque.jpg");background-size:cover;background-position:center 53%;mask-image:linear-gradient(90deg,transparent 0%,#000 13%,#000 87%,transparent 100%)}
 .prayer-countdown,.prayer-next{position:relative;z-index:1;min-width:0;border:1.5px solid rgba(39,197,255,.88);border-radius:clamp(10px,1.4vw,20px);background:linear-gradient(145deg,rgba(2,18,36,.92),rgba(5,37,66,.82));box-shadow:0 0 12px rgba(39,197,255,.13),inset 0 0 12px rgba(39,197,255,.08);min-height:72%;padding:clamp(6px,.9vw,13px);display:flex;align-items:center;justify-content:center;gap:clamp(7px,1vw,14px)}
 .prayer-countdown{direction:ltr;justify-content:flex-start}
 .prayer-countdown>svg{width:clamp(22px,3vw,43px);height:clamp(22px,3vw,43px);color:#ffd32e;stroke:currentColor;flex:none}
@@ -154,32 +153,7 @@ body{gap:var(--card-gap)}
     </div>
   </div>
   <div class="prayer-hero">
-    <div class="prayer-scenery" aria-hidden="true">
-      <svg viewBox="0 0 700 230" preserveAspectRatio="xMidYMid slice">
-        <defs>
-          <linearGradient id="prSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#293d78"/><stop offset=".48" stop-color="#9b628e"/><stop offset="1" stop-color="#f0a25e"/></linearGradient>
-          <linearGradient id="prMosque" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc56d"/><stop offset="1" stop-color="#9a4a25"/></linearGradient>
-          <radialGradient id="prGlow"><stop offset="0" stop-color="#ffcb78" stop-opacity=".75"/><stop offset="1" stop-color="#ffcb78" stop-opacity="0"/></radialGradient>
-        </defs>
-        <rect width="700" height="230" fill="url(#prSky)"/>
-        <circle cx="360" cy="116" r="180" fill="url(#prGlow)"/>
-        <path d="M0 178Q90 156 160 177T330 169T520 175T700 164V230H0Z" fill="#101d35" opacity=".72"/>
-        <g fill="#10182c" opacity=".9"><path d="M0 171h28v-43h16v43h20v-31h12v31h30v-54h15v54h25v-30h22v30h32v-45h17v45h20v-27h18v27h32v-38h17v38h25v-28h16v28h25v-48h20v48h30v-30h20v30h28v-47h19v47h26v-28h18v28h35v-44h22v44h31v-31h23v31h34v-50h20v50h25v-32h20v32h22v-42h20v42h20v52H0Z"/></g>
-        <g fill="url(#prMosque)" stroke="#ffcb78" stroke-opacity=".7" stroke-width="1.4">
-          <path d="M198 194V123h304v71Z"/>
-          <path d="M236 123Q350 20 464 123Z"/>
-          <path d="M327 75Q350 25 373 75Q381 98 390 123H310Q319 98 327 75Z"/>
-          <path d="M186 194V83h15V56h8V83h15v111Z"/>
-          <path d="M479 194V75h15V48h8V75h15v119Z"/>
-          <path d="M268 194V104h12v-18h8v18h12v90M410 194V104h12v-18h8v18h12v90"/>
-          <path d="M183 83h44M476 75h44M324 78h52" fill="none" stroke="#ffd98a" stroke-width="3"/>
-        </g>
-        <g fill="#15213a"><path d="M332 194v-29q18-30 36 0v29Z"/><path d="M218 194v-19q11-20 22 0v19ZM460 194v-19q11-20 22 0v19Z"/><path d="M282 194v-31q12-23 24 0v31ZM394 194v-31q12-23 24 0v31Z"/></g>
-        <g fill="#ffd47b"><path d="M194 98h5v8h-5zm302-7h5v8h-5zm-146 25h6v10h-6zm-70 30h5v9h-5zm142 0h5v9h-5z"/></g>
-        <g fill="#101a31"><path d="M65 198q-5-31 11-54q-2 29 9 36q0-26 17-40q-7 27 4 58Z"/><path d="M598 198q-5-31 11-54q-2 29 9 36q0-26 17-40q-7 27 4 58Z"/></g>
-        <path d="M0 205Q170 193 350 205T700 201V230H0Z" fill="#07172c"/>
-      </svg>
-    </div>
+    <div class="prayer-scenery" aria-hidden="true"></div>
     <div class="prayer-countdown countdown">
       <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 5h22v5H13zM13 38h22v5H13zM14 10h20l-7 12 7 16H14l7-16z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/></svg>
       <div class="prayer-countdown-copy"><span>متبقي على <b id="nextPrayerName">الصلاة القادمة</b></span><strong id="countdown">--:--:--</strong></div>
