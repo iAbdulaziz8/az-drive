@@ -3,9 +3,10 @@ name: AZ Drive 0.6.2-exp — Approved 2x2 Dashboard Build
 on:
   push:
     branches:
-      - feature/approved-0.6.1-equal-2x2-dashboard
+      - fix/approved-cards-background-prayer-clock
     paths:
       - scripts/apply_approved_2x2_layout.py
+      - scripts/approved_visual_patch.py
       - .github/workflows/approved-layout-build.yml
   workflow_dispatch:
 
@@ -96,21 +97,40 @@ jobs:
           PY
           node --check /tmp/az-drive-approved-layout.js
 
-      - name: Set version 0.6.2-exp
+      - name: Apply approved visual corrections
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/approved_visual_patch.py
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          p=Path('az_drive/app/src/main/assets/index.html')
+          s=p.read_text(encoding='utf-8')
+          assert 'AZ Drive approved visual correction' in s
+          assert '#bgi{z-index:0!important' in s
+          assert 'id="pday"' in s
+          assert 'op:36,gl:28' in s
+          m=re.search(r'<script>(.*?)</script>',s,re.S)
+          Path('/tmp/az-drive.js').write_text(m.group(1),encoding='utf-8')
+          PY
+          node --check /tmp/az-drive.js
+
+      - name: Set version 0.6.3-exp
         working-directory: az_drive
         shell: bash
         run: |
           set -euo pipefail
-          sed -i "s/versionCode 10/versionCode 11/; s/versionName '0.6.1-exp'/versionName '0.6.2-exp'/" app/build.gradle
+          sed -i "s/versionCode 11/versionCode 12/; s/versionName '0.6.2-exp'/versionName '0.6.3-exp'/" app/build.gradle
           grep -nE 'versionCode|versionName' app/build.gradle
-          grep -q "versionCode 11" app/build.gradle
-          grep -q "versionName '0.6.2-exp'" app/build.gradle
+          grep -q "versionCode 12" app/build.gradle
+          grep -q "versionName '0.6.3-exp'" app/build.gradle
 
       - name: Package updated source
         shell: bash
         run: |
           set -euo pipefail
-          zip -qr AZ-Drive-0.6.2-exp-source.zip \
+          zip -qr AZ-Drive-0.6.3-exp-source.zip \
             az_drive \
             scripts/patch_weather_ncm.py \
             scripts/patch_compass_ui.py \
@@ -133,7 +153,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AZ-Drive-0.6.2-exp-build-11-debug
+          name: AZ-Drive-0.6.3-exp-build-12-debug
           path: az_drive/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
@@ -141,7 +161,7 @@ jobs:
       - name: Upload updated source
         uses: actions/upload-artifact@v4
         with:
-          name: AZ-Drive-0.6.2-exp-source
+          name: AZ-Drive-0.6.3-exp-source
           path: AZ-Drive-0.6.2-exp-source.zip
           if-no-files-found: error
           retention-days: 14
