@@ -25,10 +25,9 @@ css='''
 .weather .stats>div{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.12rem;min-width:0}.weather .stats svg{width:1.45rem;height:1.45rem;stroke-width:2.2}.weather .stats b{font-size:clamp(.85rem,1.15vw,1.05rem)!important}
 '''
 if '/* AZ Drive approved visual correction */' not in s: s=s.replace('</style>',css+'\n</style>',1)
-old='<section class="card prayer"><h3>مواقيت الصلاة – <span id="pcity">الرياض</span></h3><div id="pl"></div>\n  <div class="cd"><small><svg class="i" style="width:1.2rem;height:1.2rem;vertical-align:middle;color:var(--a)"><use href="#mosque"/></svg> <span id="cn">الصلاة القادمة</span></small><b id="cc">--:--:--</b></div></section>'
 new='<section class="card prayer"><h3><span class="ph-title">مواقيت الصلاة<span class="ph-city" id="pcity">الرياض</span></span><span id="hdp" class="ph-city"></span></h3><div class="cd"><small><svg class="i" style="width:1.1rem;height:1.1rem;vertical-align:middle;color:var(--a)"><use href="#mosque"/></svg> <span id="cn">الصلاة القادمة</span></small><b id="cc">--:--:--</b></div><div id="pday"><i></i></div><div id="pl"></div></section>'
-if old in s: s=s.replace(old,new,1)
-elif 'id="pday"' not in s: raise SystemExit('Prayer markup did not match')
+s,n=re.subn(r'<section class="card prayer">.*?</section>',new,s,count=1,flags=re.S)
+if n != 1: raise SystemExit('Prayer section not found exactly once')
 old_fn="function drawP0(){const L=$('#pl');L.innerHTML='';L.style.cssText='display:flex;flex-direction:column;gap:.25rem;flex:6';"
 new_fn="function drawP0(){const L=$('#pl');L.innerHTML='';"
 if old_fn in s: s=s.replace(old_fn,new_fn,1)
